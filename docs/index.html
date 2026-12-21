@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThingBotSDK — Interactive Documentation (WT32C3-S5 / ESP32-C3)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #11182c;
+      --bg-card: #161f38;
+      --bg-code: #0a0f1d;
+      --border: #263252;
+      --text: #e6ecf8;
+      --text-muted: #98a6c4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --sidebar-w: 280px;
+      --topbar-h: 64px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --border: #dbe3f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .version-pill {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 560px;
+      justify-content: flex-end;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 54px 8px 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-elev);
+    }
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 360px;
+      overflow-y: auto;
+      display: none;
+      z-index: 200;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover, .search-item.active {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .search-item small {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+    .menu-toggle { display: none; }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      padding-top: var(--topbar-h);
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0;
+      left: 0;
+      border-right: 1px solid var(--border);
+      background: var(--bg-elev);
+      overflow-y: auto;
+      padding: 18px 14px 40px;
+      z-index: 90;
+      transition: transform 0.22s ease;
+    }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0 10px 6px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+      transition: all 0.15s;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+    .nav-link.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      font-weight: 600;
+    }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+      color: var(--accent-2);
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 28px 36px 80px;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    section {
+      scroll-margin-top: calc(var(--topbar-h) + 20px);
+      margin-bottom: 54px;
+    }
+    h1, h2, h3, h4 {
+      letter-spacing: -0.02em;
+      margin-top: 0;
+    }
+    h1 { font-size: 2.15rem; line-height: 1.2; margin-bottom: 12px; }
+    h2 {
+      font-size: 1.48rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 { font-size: 1.1rem; margin-bottom: 10px; }
+    p { color: var(--text-muted); margin-top: 0; }
+    strong { color: var(--text); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: color-mix(in srgb, var(--accent) 11%, var(--bg-card));
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+                  radial-gradient(circle at bottom left, color-mix(in srgb, var(--accent-2) 15%, transparent), transparent 50%),
+                  var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+    .chip span { color: var(--accent); font-weight: 700; }
+
+    /* Grid & Cards */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .file-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      margin: 12px 0;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Interactive Architecture Diagram */
+    .arch-box {
+      display: grid;
+      gap: 14px;
+    }
+    .arch-layer {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: color-mix(in srgb, var(--bg-elev) 75%, transparent);
+    }
+    .arch-layer-label {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+    .arch-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .arch-node {
+      flex: 1 1 150px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+    .arch-node:hover, .arch-node.selected {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.14);
+    }
+    .arch-node.selected {
+      background: color-mix(in srgb, var(--accent) 13%, var(--bg-card));
+    }
+    .arch-node strong { display: block; font-size: 0.92rem; font-family: var(--font-mono); }
+    .arch-node span { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable-row { cursor: pointer; transition: background 0.15s; }
+    tr.clickable-row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+    tr.clickable-row.selected { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+    /* Controls & Simulators */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    input[type="number"], input[type="text"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .metric-box small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+    .metric-box .val {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .bar-meter {
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.12s;
+    }
+
+    /* SVG Visualizers */
+    .viz-stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--success); }
+    .dot-amber { background: var(--warn); }
+    .dot-red { background: var(--danger); }
+
+    /* Gamepad Interactive SVG */
+    .gp-btn {
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .gp-btn:hover { filter: brightness(1.25); }
+    .gp-btn.pressed rect,
+    .gp-btn.pressed circle,
+    .gp-btn.pressed polygon,
+    .gp-btn.pressed path {
+      fill: var(--accent) !important;
+      stroke: #fff !important;
+    }
+    .gp-btn.pressed text {
+      fill: #0b1020 !important;
+      font-weight: 800;
+    }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 9%, var(--bg-card));
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 9%, var(--bg-card));
+    }
+
+    @media (max-width: 960px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+      .main { margin-left: 0; max-width: 100%; padding: 22px 16px 64px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+      <div class="brand-badge">TB</div>
+      <span>ThingBotSDK Docs</span>
+      <span class="version-pill">v1.0.0 · WT32C3-S5</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Tìm API, chân GPIO, class, example..." autocomplete="off" />
+        <span class="kbd">Ctrl+K</span>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <button class="btn" id="themeToggle" title="Đổi giao diện Sáng / Tối">🌓 Theme</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-group">
+        <div class="nav-title">Bắt đầu</div>
+        <a class="nav-link active" href="#overview">Tổng quan & Cài đặt</a>
+        <a class="nav-link" href="#architecture">Kiến trúc 3 tầng <span class="nav-badge">Interactive</span></a>
+        <a class="nav-link" href="#pinout">Sơ đồ chân & ThingBotConfig <span class="nav-badge">Builder</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Bộ mô phỏng tương tác</div>
+        <a class="nav-link" href="#sim-motor">DcMotor & PCA9685 PWM</a>
+        <a class="nav-link" href="#sim-servo">Servo & CRServo Pulse</a>
+        <a class="nav-link" href="#sim-gamepad">PS2 Gamepad & 9-Byte Packet</a>
+        <a class="nav-link" href="#sim-imu">IMU (MPU6050) & Bộ lọc bù</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Tài liệu API</div>
+        <a class="nav-link" href="#api-reference">HardwareMap & Devices</a>
+        <a class="nav-link" href="#drivers-reference">Drivers cấp thấp (I2C/SPI)</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Thực hành & Kiểm thử</div>
+        <a class="nav-link" href="#examples">5 Examples & TeamCode</a>
+        <a class="nav-link" href="#testing">Native Unit Tests & Build</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="container">
+
+        <!-- OVERVIEW -->
+        <section id="overview">
+          <div class="hero">
+            <h1>ThingBotSDK — Firmware SDK cho ThingBot (ESP32-C3)</h1>
+            <p>
+              Thư viện điều khiển robot cho bo mạch <strong>ThingBot (ThingEdu / WT32C3-S5 ESP32-C3)</strong> thiết kế theo phong cách
+              <strong>FTC SDK</strong>: chạy trực tiếp trong <code>setup()</code> / <code>loop()</code> chuẩn Arduino, <strong>không phụ thuộc thư viện ngoài</strong>, tách biệt hoàn toàn lớp phần cứng để chạy được cả Unit Test trên máy tính (<code>native</code>).
+            </p>
+            <div class="hero-meta">
+              <div class="chip">MCU: <span>ESP32-C3 (WT32C3-S5)</span></div>
+              <div class="chip">Framework: <span>Arduino / PlatformIO</span></div>
+              <div class="chip">License: <span>MIT</span></div>
+              <div class="chip">Header chính: <span>&lt;ThingBotSDK.h&gt;</span></div>
+              <div class="chip">Namespace: <span>thingbot</span></div>
+            </div>
+            <div class="grid grid-3">
+              <div class="card">
+                <h3>HardwareMap tập trung</h3>
+                <p>Truy xuất thiết bị qua tên cố định: <code>motor1..motor4</code>, <code>servo0..servo7</code>, <code>imu</code>, <code>gamepad1</code>.</p>
+              </div>
+              <div class="card">
+                <h3>Độc lập thư viện ngoài</h3>
+                <p>Tự cài đặt driver thuần Wire cho <strong>PCA9685</strong> &amp; <strong>MPU6050</strong> và bit-banged SPI Mode 3 cho <strong>PS2</strong>.</p>
+              </div>
+              <div class="card">
+                <h3>An toàn &amp; Test được</h3>
+                <p>Tự động ngắt cả 4 motor khi mất tay cầm PS2 (<code>ps2TimeoutMs = 500</code>), hỗ trợ mock <code>IPwmOutput</code> &amp; <code>IMU</code>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Cấu hình PlatformIO</h3>
+                <span class="file-tag">platformio.ini</span>
+              </div>
+              <p>Hỗ trợ 2 môi trường: biên dịch nạp cho mạch thật (<code>wt32c3</code>) và chạy Unit Test Unity trên host (<code>native</code>).</p>
+              <div class="code-wrap">
+                <div class="code-bar"><span>platformio.ini</span><button class="copy-btn" data-copy="pioSnippet">Copy</button></div>
+                <pre id="pioSnippet">[platformio]
+src_dir = teamcode/src ; Hoặc examples/01_DcMotor .. 05_IMU
+default_envs = wt32c3
+
+[env:wt32c3]
+platform = espressif32
+board = esp32-c3-devkitm-1
+framework = arduino
+monitor_speed = 115200
+build_flags = -DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=1 -Wall -Wextra</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Khung chương trình tối thiểu</h3>
+                <span class="file-tag">src/ThingBotSDK.h</span>
+              </div>
+              <p>Chỉ cần include <code>&lt;ThingBotSDK.h&gt;</code> (đã sẵn <code>using namespace thingbot;</code>) và gọi <code>hardwareMap.update()</code> đầu mỗi vòng <code>loop()</code>.</p>
+              <div class="code-wrap">
+                <div class="code-bar"><span>main.cpp</span><button class="copy-btn" data-copy="minimalSnippet">Copy</button></div>
+                <pre id="minimalSnippet">#include &lt;Arduino.h&gt;
+#include &lt;ThingBotSDK.h&gt;
+
+HardwareMap hardwareMap;
+
+void setup() {
+    Serial.begin(115200);
+    hardwareMap.begin(); // Dùng ThingBotConfig mặc định
+}
+
+void loop() {
+    hardwareMap.update(); // Đọc PS2 + cập nhật IMU + fail-safe
+}</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ARCHITECTURE -->
+        <section id="architecture">
+          <h2>🧩 Kiến trúc 3 tầng (Interactive)</h2>
+          <p>Nhấp vào từng thành phần bên dưới để xem vai trò, file mã nguồn và mối liên hệ với các lớp khác.</p>
+
+          <div class="grid grid-2">
+            <div class="arch-box">
+              <div class="arch-layer">
+                <div class="arch-layer-label">Tầng 1 · Application / TeamCode &amp; Examples</div>
+                <div class="arch-nodes">
+                  <button class="arch-node selected" data-arch="app">
+                    <strong>setup() / loop()</strong>
+                    <span>teamcode/src/main.cpp · examples/*</span>
+                  </button>
+                  <button class="arch-node" data-arch="hwmap">
+                    <strong>HardwareMap</strong>
+                    <span>src/HardwareMap.h/.cpp</span>
+                  </button>
+                  <button class="arch-node" data-arch="config">
+                    <strong>ThingBotConfig</strong>
+                    <span>src/ThingBotConfig.h</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="arch-layer">
+                <div class="arch-layer-label">Tầng 2 · Hardware Abstraction (FTC-style API)</div>
+                <div class="arch-nodes">
+                  <button class="arch-node" data-arch="dcmotor">
+                    <strong>DcMotor</strong>
+                    <span>motor1 .. motor4</span>
+                  </button>
+                  <button class="arch-node" data-arch="servo">
+                    <strong>Servo / CRServo</strong>
+                    <span>servo0 .. servo7</span>
+                  </button>
+                  <button class="arch-node" data-arch="gamepad">
+                    <strong>Gamepad</strong>
+                    <span>gamepad1 (PS2)</span>
+                  </button>
+                  <button class="arch-node" data-arch="imu">
+                    <strong>IMU / MPU6050IMU</strong>
+                    <span>imu (Yaw/Pitch/Roll)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="arch-layer">
+                <div class="arch-layer-label">Tầng 3 · Low-level Drivers &amp; Interfaces</div>
+                <div class="arch-nodes">
+                  <button class="arch-node" data-arch="ipwm">
+                    <strong>IPwmOutput</strong>
+                    <span>Interface PWM (Mockable)</span>
+                  </button>
+                  <button class="arch-node" data-arch="pca">
+                    <strong>PCA9685Driver</strong>
+                    <span>I2C 0x40 · 16ch 12-bit</span>
+                  </button>
+                  <button class="arch-node" data-arch="ps2drv">
+                    <strong>PS2Driver</strong>
+                    <span>Bit-banged SPI Mode 3</span>
+                  </button>
+                  <button class="arch-node" data-arch="mpudrv">
+                    <strong>MPU6050Driver</strong>
+                    <span>I2C 0x68 · Complementary Filter</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="archDetailCard">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PINOUT & CONFIG BUILDER -->
+        <section id="pinout">
+          <h2>🔌 Sơ đồ chân &amp; ThingBotConfig Builder</h2>
+          <p>Nhấp vào từng hàng trong bảng ánh xạ để xem chi tiết, hoặc tùy chỉnh cấu hình ở cột phải để tự động sinh mã C++ <code>ThingBotConfig</code>.</p>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Ánh xạ phần cứng mặc định</h3>
+                <span class="file-tag">src/ThingBotConfig.h</span>
+              </div>
+              <div class="table-wrap">
+                <table id="pinoutTable">
+                  <thead>
+                    <tr>
+                      <th>Thiết bị / Bus</th>
+                      <th>Tên SDK</th>
+                      <th>Chân / Kênh mặc định</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="clickable-row selected" data-pin="i2c">
+                      <td>I2C Bus (Wire)</td>
+                      <td><code>PCA9685 / MPU6050</code></td>
+                      <td><code>SDA = GPIO 8</code>, <code>SCL = GPIO 9</code> (400 kHz)</td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="ps2">
+                      <td>Tay cầm PS2</td>
+                      <td><code>"gamepad1"</code></td>
+                      <td><code>CLK=6</code>, <code>CMD=2</code>, <code>ATT=10</code>, <code>DAT=7</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="m1">
+                      <td>Motor 1 (M1)</td>
+                      <td><code>"motor1"</code></td>
+                      <td>PCA9685 <code>IN1=CH2</code>, <code>IN2=CH3</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="m2">
+                      <td>Motor 2 (M2)</td>
+                      <td><code>"motor2"</code></td>
+                      <td>PCA9685 <code>IN1=CH4</code>, <code>IN2=CH5</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="m3">
+                      <td>Motor 3 (M3)</td>
+                      <td><code>"motor3"</code></td>
+                      <td>PCA9685 <code>IN1=CH7</code>, <code>IN2=CH6</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="m4">
+                      <td>Motor 4 (M4)</td>
+                      <td><code>"motor4"</code></td>
+                      <td>PCA9685 <code>IN1=CH1</code>, <code>IN2=CH0</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="servos">
+                      <td>Servo 1..5 + Spare</td>
+                      <td><code>"servo0".."servo7"</code></td>
+                      <td>PCA9685 <code>{12, 11, 10, 9, 8, 13, 14, 15}</code></td>
+                    </tr>
+                    <tr class="clickable-row" data-pin="imu">
+                      <td>Cảm biến góc</td>
+                      <td><code>"imu"</code></td>
+                      <td>I2C Addr <code>0x68</code> (MPU6050)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout" id="pinDetailNote" style="margin-top: 14px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>ThingBotConfig Live Generator</h3>
+                <button class="btn" id="resetCfgBtn">Khôi phục mặc định</button>
+              </div>
+              <div class="grid grid-2" style="gap: 10px; margin-bottom: 12px;">
+                <label class="control-row"><span>SDA Pin</span><input type="number" id="cfgSda" value="8" /></label>
+                <label class="control-row"><span>SCL Pin</span><input type="number" id="cfgScl" value="9" /></label>
+                <label class="control-row"><span>PS2 CLK</span><input type="number" id="cfgClk" value="6" /></label>
+                <label class="control-row"><span>PS2 CMD</span><input type="number" id="cfgCmd" value="2" /></label>
+                <label class="control-row"><span>PS2 ATT</span><input type="number" id="cfgAtt" value="10" /></label>
+                <label class="control-row"><span>PS2 DAT</span><input type="number" id="cfgDat" value="7" /></label>
+                <label class="control-row"><span>PWM Freq (Hz)</span><input type="number" id="cfgFreq" value="50" step="1" /></label>
+                <label class="control-row"><span>PS2 Timeout (ms)</span><input type="number" id="cfgTimeout" value="500" step="50" /></label>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; font-size:0.84rem;">
+                <label><input type="checkbox" id="revM1" /> Reverse motor1</label>
+                <label><input type="checkbox" id="revM2" /> Reverse motor2</label>
+                <label><input type="checkbox" id="revM3" /> Reverse motor3</label>
+                <label><input type="checkbox" id="revM4" /> Reverse motor4</label>
+                <label><input type="checkbox" id="cfgFailsafe" checked /> Stop motors on PS2 disconnect</label>
+              </div>
+              <div class="code-wrap">
+                <div class="code-bar"><span>Generated ThingBotConfig</span><button class="copy-btn" data-copy="generatedConfigCode">Copy</button></div>
+                <pre id="generatedConfigCode"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR 1: DCMOTOR -->
+        <section id="sim-motor">
+          <h2>⚙️ Mô phỏng DcMotor &amp; PCA9685 12-bit PWM</h2>
+          <p>
+            Mỗi <code>DcMotor</code> sử dụng 2 kênh PCA9685 (<code>IN1</code> và <code>IN2</code>) độ phân giải 12-bit (<code>0..4096</code>).
+            Các giá trị <code>|power| &lt; 1e-4</code> được xem là <code>0.0</code> và áp dụng chế độ <code>BRAKE</code> (4096/4096) hoặc <code>FLOAT</code> (0/0).
+          </p>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="control-row">
+                <label><span><code>motor->setPower(power)</code></span><strong id="motorPowerLabel">0.50</strong></label>
+                <input type="range" id="motorPowerSlider" min="-1.2" max="1.2" step="0.01" value="0.5" />
+                <small style="color:var(--text-muted)">Kéo vượt [-1.0, 1.0] để kiểm tra cơ chế clamp tự động trong <code>DcMotor.cpp</code>.</small>
+              </div>
+
+              <div class="grid grid-2" style="margin-bottom: 14px;">
+                <div class="control-row">
+                  <label><span>Direction</span></label>
+                  <select id="motorDirSelect">
+                    <option value="FORWARD">Direction::FORWARD</option>
+                    <option value="REVERSE">Direction::REVERSE</option>
+                  </select>
+                </div>
+                <div class="control-row">
+                  <label><span>ZeroPowerBehavior</span></label>
+                  <select id="motorZeroSelect">
+                    <option value="BRAKE">ZeroPowerBehavior::BRAKE</option>
+                    <option value="FLOAT">ZeroPowerBehavior::FLOAT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                <button class="btn" onclick="setMotorPreset(0.75)">Quay thuận 0.75</button>
+                <button class="btn" onclick="setMotorPreset(0)">Dừng (0.0)</button>
+                <button class="btn" onclick="setMotorPreset(-0.5)">Quay nghịch -0.5</button>
+              </div>
+
+              <div class="metric-grid">
+                <div class="metric-box">
+                  <small>IN1 Channel Duty (0..4096)</small>
+                  <div class="val" id="motorIn1Val">2048</div>
+                  <div class="bar-meter"><div class="bar-fill" id="motorIn1Bar" style="width:50%"></div></div>
+                </div>
+                <div class="metric-box">
+                  <small>IN2 Channel Duty (0..4096)</small>
+                  <div class="val" id="motorIn2Val">0</div>
+                  <div class="bar-meter"><div class="bar-fill" id="motorIn2Bar" style="width:0%"></div></div>
+                </div>
+                <div class="metric-box">
+                  <small>Clamped Power (getPower)</small>
+                  <div class="val" id="motorClampedVal">0.50</div>
+                </div>
+                <div class="metric-box">
+                  <small>Effective Output</small>
+                  <div class="val" id="motorEffVal">+0.50 (FORWARD)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="viz-stage">
+              <svg width="210" height="210" viewBox="0 0 200 200" aria-label="DcMotor Rotor">
+                <circle cx="100" cy="100" r="82" fill="none" stroke="var(--border)" stroke-width="6" />
+                <circle cx="100" cy="100" r="64" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="3" />
+                <g id="motorRotor" transform="rotate(0 100 100)">
+                  <line x1="100" y1="44" x2="100" y2="156" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" />
+                  <line x1="44" y1="100" x2="156" y2="100" stroke="var(--accent-2)" stroke-width="7" stroke-linecap="round" />
+                  <circle cx="100" cy="44" r="7" fill="var(--success)" />
+                  <circle cx="100" cy="100" r="14" fill="var(--text)" />
+                </g>
+              </svg>
+              <div class="status-pill" id="motorStateBadge" style="margin-top: 12px;">
+                <span class="dot dot-green"></span>
+                <span>Đang quay thuận (PWM 2048)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR 2: SERVO & CRSERVO -->
+        <section id="sim-servo">
+          <h2>🦾 Mô phỏng Servo &amp; CRServo (PCA9685 Pulse Width)</h2>
+          <p>
+            <code>Servo</code> điều khiển góc vị trí (mặc định <code>500..2500 us</code>, hỗ trợ <code>scaleRange</code> bảo vệ cơ khí), còn <code>CRServo</code> điều khiển tốc độ quay liên tục quanh điểm trung tâm (mặc định <code>1000..1500..2000 us</code>).
+          </p>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="servoSim" data-tab="servoTab">Positional Servo</button>
+            <button class="tab-btn" data-tab-group="servoSim" data-tab="crServoTab">Continuous Rotation (CRServo)</button>
+          </div>
+
+          <div class="tab-panel active" data-tab-group="servoSim" id="servoTab">
+            <div class="grid grid-2">
+              <div class="card">
+                <div class="control-row">
+                  <label><span><code>setAngle(degrees)</code> / <code>setPosition(0..1)</code></span><strong id="servoAngleLabel">90.0° (0.50)</strong></label>
+                  <input type="range" id="servoAngleSlider" min="0" max="180" step="1" value="90" />
+                </div>
+
+                <div class="grid grid-2" style="gap: 10px;">
+                  <label class="control-row">
+                    <span>scaleRange Min</span>
+                    <input type="number" id="servoScaleMin" min="0" max="1" step="0.05" value="0.1" />
+                  </label>
+                  <label class="control-row">
+                    <span>scaleRange Max</span>
+                    <input type="number" id="servoScaleMax" min="0" max="1" step="0.05" value="0.9" />
+                  </label>
+                  <label class="control-row">
+                    <span>minPulseUs</span>
+                    <input type="number" id="servoMinUs" min="200" max="1500" step="50" value="500" />
+                  </label>
+                  <label class="control-row">
+                    <span>maxPulseUs</span>
+                    <input type="number" id="servoMaxUs" min="1500" max="3000" step="50" value="2500" />
+                  </label>
+                </div>
+
+                <div class="control-row">
+                  <label><span>Direction</span></label>
+                  <select id="servoDirSelect">
+                    <option value="FORWARD">Servo::Direction::FORWARD</option>
+                    <option value="REVERSE">Servo::Direction::REVERSE</option>
+                  </select>
+                </div>
+
+                <div class="metric-grid">
+                  <div class="metric-box">
+                    <small>Scaled Normalized [0..1]</small>
+                    <div class="val" id="servoScaledVal">0.500</div>
+                  </div>
+                  <div class="metric-box">
+                    <small>Pulse Width (µs)</small>
+                    <div class="val" id="servoPulseVal">1500.0 µs</div>
+                  </div>
+                  <div class="metric-box">
+                    <small>PCA9685 Ticks @ 50Hz</small>
+                    <div class="val" id="servoTicksVal">307 / 4096</div>
+                  </div>
+                  <div class="metric-box">
+                    <small>Duty Cycle (%)</small>
+                    <div class="val" id="servoDutyPctVal">7.50%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="viz-stage">
+                <svg width="260" height="175" viewBox="0 0 260 175" aria-label="Servo Horn">
+                  <path d="M 35 140 A 95 95 0 0 1 225 140" fill="none" stroke="var(--border)" stroke-width="10" stroke-linecap="round" />
+                  <path id="servoSafeArc" d="" fill="none" stroke="var(--success)" stroke-width="10" stroke-linecap="round" opacity="0.45" />
+                  <text x="20" y="160" fill="var(--text-muted)" font-size="11" font-family="monospace">0°</text>
+                  <text x="122" y="34" fill="var(--text-muted)" font-size="11" font-family="monospace">90°</text>
+                  <text x="224" y="160" fill="var(--text-muted)" font-size="11" font-family="monospace">180°</text>
+                  <g id="servoArm" transform="rotate(0 130 140)">
+                    <rect x="123" y="52" width="14" height="92" rx="7" fill="var(--accent)" />
+                    <circle cx="130" cy="140" r="14" fill="var(--text)" />
+                  </g>
+                </svg>
+                <p style="font-size:0.82rem; margin:8px 0 0; text-align:center;">
+                  Vùng xanh lá biểu thị dải an toàn được giới hạn bởi <code>scaleRange(min, max)</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-group="servoSim" id="crServoTab">
+            <div class="grid grid-2">
+              <div class="card">
+                <div class="control-row">
+                  <label><span><code>crServo->setPower(power)</code></span><strong id="crPowerLabel">0.00</strong></label>
+                  <input type="range" id="crPowerSlider" min="-1" max="1" step="0.02" value="0" />
+                </div>
+                <div class="grid grid-3" style="gap:10px;">
+                  <label class="control-row"><span>minUs</span><input type="number" id="crMinUs" value="1000" step="25" /></label>
+                  <label class="control-row"><span>centerUs</span><input type="number" id="crCenterUs" value="1500" step="10" /></label>
+                  <label class="control-row"><span>maxUs</span><input type="number" id="crMaxUs" value="2000" step="25" /></label>
+                </div>
+                <div class="control-row">
+                  <label><span>Direction</span></label>
+                  <select id="crDirSelect">
+                    <option value="FORWARD">CRServo::Direction::FORWARD</option>
+                    <option value="REVERSE">CRServo::Direction::REVERSE</option>
+                  </select>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric-box">
+                    <small>Pulse Output</small>
+                    <div class="val" id="crPulseVal">1500.0 µs</div>
+                  </div>
+                  <div class="metric-box">
+                    <small>PCA9685 Ticks @ 50Hz</small>
+                    <div class="val" id="crTicksVal">307 / 4096</div>
+                  </div>
+                </div>
+              </div>
+              <div class="viz-stage">
+                <svg width="190" height="190" viewBox="0 0 200 200" aria-label="CRServo Wheel">
+                  <circle cx="100" cy="100" r="76" fill="var(--bg-card)" stroke="var(--border)" stroke-width="6" />
+                  <g id="crWheel" transform="rotate(0 100 100)">
+                    <circle cx="100" cy="100" r="56" fill="none" stroke="var(--accent-2)" stroke-width="4" stroke-dasharray="18 10" />
+                    <line x1="100" y1="32" x2="100" y2="168" stroke="var(--accent)" stroke-width="5" />
+                    <circle cx="100" cy="40" r="7" fill="var(--warn)" />
+                  </g>
+                </svg>
+                <div class="status-pill" id="crStateBadge" style="margin-top:10px;">
+                  <span class="dot dot-amber"></span>
+                  <span>Trung tâm (1500.0 µs — Đứng yên)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR 3: GAMEPAD -->
+        <section id="sim-gamepad">
+          <h2>🎮 Mô phỏng PS2 Gamepad &amp; Giải mã 9-Byte Packet</h2>
+          <p>
+            Nhấp lên các nút PlayStation trên tay cầm hoặc kéo 2 cần analog để xem trạng thái C++ của <code>hardwareMap.gamepad1</code> và gói tin 9 byte chuẩn PS2 (<code>ACK = 0x5A</code>, <code>Mode = 0x73 Analog</code>, nút bấm <strong>active-LOW</strong>).
+          </p>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <svg viewBox="0 0 460 250" width="100%" style="background:var(--bg); border:1px solid var(--border); border-radius:10px;">
+                <!-- Body -->
+                <rect x="40" y="55" width="380" height="145" rx="46" fill="var(--bg-card)" stroke="var(--border)" stroke-width="2.5" />
+                <!-- Shoulders -->
+                <g class="gp-btn" data-btn="L2" data-bit="0x0100"><rect x="70" y="14" width="66" height="22" rx="6" fill="var(--bg-elev)" stroke="var(--border)" /><text x="103" y="29" text-anchor="middle" fill="var(--text)" font-size="11" font-family="monospace">L2</text></g>
+                <g class="gp-btn" data-btn="L1" data-bit="0x0400"><rect x="70" y="40" width="66" height="20" rx="6" fill="var(--bg-elev)" stroke="var(--border)" /><text x="103" y="54" text-anchor="middle" fill="var(--text)" font-size="11" font-family="monospace">L1</text></g>
+                <g class="gp-btn" data-btn="R2" data-bit="0x0200"><rect x="324" y="14" width="66" height="22" rx="6" fill="var(--bg-elev)" stroke="var(--border)" /><text x="357" y="29" text-anchor="middle" fill="var(--text)" font-size="11" font-family="monospace">R2</text></g>
+                <g class="gp-btn" data-btn="R1" data-bit="0x0800"><rect x="324" y="40" width="66" height="20" rx="6" fill="var(--bg-elev)" stroke="var(--border)" /><text x="357" y="54" text-anchor="middle" fill="var(--text)" font-size="11" font-family="monospace">R1</text></g>
+
+                <!-- D-PAD -->
+                <g class="gp-btn" data-btn="DPAD_UP" data-bit="0x0010"><rect x="93" y="76" width="26" height="26" rx="4" fill="var(--bg-elev)" stroke="var(--border)" /><text x="106" y="93" text-anchor="middle" fill="var(--text)" font-size="12">▲</text></g>
+                <g class="gp-btn" data-btn="DPAD_DOWN" data-bit="0x0040"><rect x="93" y="128" width="26" height="26" rx="4" fill="var(--bg-elev)" stroke="var(--border)" /><text x="106" y="145" text-anchor="middle" fill="var(--text)" font-size="12">▼</text></g>
+                <g class="gp-btn" data-btn="DPAD_LEFT" data-bit="0x0080"><rect x="67" y="102" width="26" height="26" rx="4" fill="var(--bg-elev)" stroke="var(--border)" /><text x="80" y="119" text-anchor="middle" fill="var(--text)" font-size="12">◀</text></g>
+                <g class="gp-btn" data-btn="DPAD_RIGHT" data-bit="0x0020"><rect x="119" y="102" width="26" height="26" rx="4" fill="var(--bg-elev)" stroke="var(--border)" /><text x="132" y="119" text-anchor="middle" fill="var(--text)" font-size="12">▶</text></g>
+
+                <!-- Center -->
+                <g class="gp-btn" data-btn="SELECT" data-bit="0x0001"><rect x="178" y="112" width="44" height="18" rx="5" fill="var(--bg-elev)" stroke="var(--border)" /><text x="200" y="124" text-anchor="middle" fill="var(--text)" font-size="9" font-family="monospace">SELECT</text></g>
+                <g class="gp-btn" data-btn="START" data-bit="0x0008"><rect x="238" y="112" width="44" height="18" rx="5" fill="var(--bg-elev)" stroke="var(--border)" /><text x="260" y="124" text-anchor="middle" fill="var(--text)" font-size="9" font-family="monospace">START</text></g>
+
+                <!-- Face Buttons -->
+                <g class="gp-btn" data-btn="TRIANGLE" data-bit="0x1000"><circle cx="354" cy="85" r="15" fill="var(--bg-elev)" stroke="var(--border)" /><text x="354" y="89" text-anchor="middle" fill="var(--success)" font-size="13">△</text></g>
+                <g class="gp-btn" data-btn="CIRCLE" data-bit="0x2000"><circle cx="384" cy="115" r="15" fill="var(--bg-elev)" stroke="var(--border)" /><text x="384" y="119" text-anchor="middle" fill="var(--danger)" font-size="13">○</text></g>
+                <g class="gp-btn" data-btn="CROSS" data-bit="0x4000"><circle cx="354" cy="145" r="15" fill="var(--bg-elev)" stroke="var(--border)" /><text x="354" y="149" text-anchor="middle" fill="var(--accent)" font-size="13">✕</text></g>
+                <g class="gp-btn" data-btn="SQUARE" data-bit="0x8000"><circle cx="324" cy="115" r="15" fill="var(--bg-elev)" stroke="var(--border)" /><text x="324" y="119" text-anchor="middle" fill="#e879f9" font-size="13">□</text></g>
+
+                <!-- Sticks L3 / R3 -->
+                <g class="gp-btn" data-btn="L3" data-bit="0x0002"><circle cx="165" cy="175" r="24" fill="var(--bg-elev)" stroke="var(--border)" /><text x="165" y="179" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="monospace">L3</text></g>
+                <g class="gp-btn" data-btn="R3" data-bit="0x0004"><circle cx="295" cy="175" r="24" fill="var(--bg-elev)" stroke="var(--border)" /><text x="295" y="179" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="monospace">R3</text></g>
+              </svg>
+
+              <div class="grid grid-2" style="margin-top: 12px; gap: 10px;">
+                <label class="control-row"><span>Left Stick X (raw 0..255)</span><input type="range" id="gpLx" min="0" max="255" value="128" /></label>
+                <label class="control-row"><span>Left Stick Y (0=Up, 255=Down)</span><input type="range" id="gpLy" min="0" max="255" value="128" /></label>
+                <label class="control-row"><span>Right Stick X (raw 0..255)</span><input type="range" id="gpRx" min="0" max="255" value="128" /></label>
+                <label class="control-row"><span>Right Stick Y (0=Up, 255=Down)</span><input type="range" id="gpRy" min="0" max="255" value="128" /></label>
+              </div>
+              <div class="control-row" style="margin-bottom:0;">
+                <label><span><code>setJoystickDeadzone(deadzone)</code></span><strong id="gpDeadzoneLabel">0.08</strong></label>
+                <input type="range" id="gpDeadzone" min="0" max="0.5" step="0.01" value="0.08" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Trạng thái giải mã &amp; PS2 Packet</h3>
+                <button class="btn" id="gpResetBtn">Release All</button>
+              </div>
+              <div class="metric-grid">
+                <div class="metric-box"><small>left_stick_x / y</small><div class="val" id="gpLeftVal">0.00 / 0.00</div></div>
+                <div class="metric-box"><small>right_stick_x / y</small><div class="val" id="gpRightVal">0.00 / 0.00</div></div>
+              </div>
+              <div style="margin: 12px 0;">
+                <small style="color:var(--text-muted)">Các nút đang nhấn (<code>bool</code> fields):</small>
+                <div id="gpPressedList" style="font-family:var(--font-mono); font-size:0.84rem; color:var(--accent); margin-top:4px;">(none)</div>
+              </div>
+              <div style="margin: 12px 0;">
+                <small style="color:var(--text-muted)">Sự kiện sườn cạnh gần nhất (<code>wasJustPressed</code> / <code>wasJustReleased</code>):</small>
+                <div id="gpEdgeEvent" style="font-family:var(--font-mono); font-size:0.84rem; color:var(--success); margin-top:4px;">Chờ thao tác nút...</div>
+              </div>
+              <div class="code-wrap">
+                <div class="code-bar"><span>9-Byte PS2 Poll Response Frame</span></div>
+                <pre id="gpPacketHex"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR 4: IMU -->
+        <section id="sim-imu">
+          <h2>🧭 Mô phỏng IMU (MPU6050) &amp; Bộ lọc bù</h2>
+          <p>
+            <code>MPU6050Driver</code> dùng tỷ lệ lấy mẫu <code>200 Hz</code>, DLPF <code>~44 Hz</code>, Gyro <code>±500°/s</code> (65.5 LSB/dps), Accel <code>±2g</code> (16384 LSB/g) và bộ lọc bù (<code>COMPLEMENTARY_ALPHA = 0.98f</code>) để ổn định <code>Pitch</code> &amp; <code>Roll</code>, đồng thời tích phân <code>gz * dt</code> cho <code>Yaw</code> trong khoảng <code>[-180°, 180°]</code>.
+          </p>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="control-row">
+                <label><span>Yaw Raw (°)</span><strong id="imuYawRawLabel">0°</strong></label>
+                <input type="range" id="imuYawSlider" min="-360" max="360" value="0" />
+              </div>
+              <div class="control-row">
+                <label><span>Pitch (°)</span><strong id="imuPitchLabel">0°</strong></label>
+                <input type="range" id="imuPitchSlider" min="-45" max="45" value="0" />
+              </div>
+              <div class="control-row">
+                <label><span>Roll (°)</span><strong id="imuRollLabel">0°</strong></label>
+                <input type="range" id="imuRollSlider" min="-45" max="45" value="0" />
+              </div>
+              <div style="display:flex; gap:10px; margin-bottom:14px;">
+                <button class="btn btn-primary" id="imuResetYawBtn">imu->resetYaw()</button>
+                <button class="btn" id="imuResetAllBtn">Đưa mạch về cân bằng</button>
+              </div>
+              <div class="metric-grid">
+                <div class="metric-box"><small>getYaw() (wrapped -180..180)</small><div class="val" id="imuYawOut">0.0°</div></div>
+                <div class="metric-box"><small>yawOffset_</small><div class="val" id="imuOffsetOut">0.0°</div></div>
+                <div class="metric-box"><small>getPitch()</small><div class="val" id="imuPitchOut">0.0°</div></div>
+                <div class="metric-box"><small>getRoll()</small><div class="val" id="imuRollOut">0.0°</div></div>
+              </div>
+            </div>
+
+            <div class="viz-stage">
+              <svg width="240" height="220" viewBox="0 0 240 220" aria-label="IMU Attitude">
+                <!-- Compass ring -->
+                <circle cx="120" cy="110" r="88" fill="none" stroke="var(--border)" stroke-width="2" />
+                <text x="120" y="16" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="monospace">0° (Heading)</text>
+                <text x="220" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="monospace">+90°</text>
+                <text x="20" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="monospace">-90°</text>
+                <!-- Artificial horizon + board -->
+                <g id="imuBoardGroup" transform="translate(120,110) rotate(0)">
+                  <rect x="-44" y="-56" width="88" height="112" rx="10" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2.5" />
+                  <polygon points="0,-46 -12,-24 12,-24" fill="var(--success)" />
+                  <rect x="-18" y="-12" width="36" height="36" rx="4" fill="var(--bg-elev)" stroke="var(--accent-2)" stroke-width="1.5" />
+                  <text x="0" y="10" text-anchor="middle" fill="var(--text)" font-size="9" font-family="monospace">MPU6050</text>
+                  <text x="0" y="42" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="monospace">ThingBot</text>
+                </g>
+              </svg>
+              <div id="imuHorizonStatus" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted); margin-top:8px;">
+                Yaw = 0.0° | Pitch = 0.0° | Roll = 0.0°
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- API REFERENCE -->
+        <section id="api-reference">
+          <h2>📚 Tài liệu API đầy đủ (HardwareMap &amp; Devices)</h2>
+          <p>Chọn lớp bên dưới để tra cứu nhanh chữ ký hàm chính xác từ các file header trong <code>src/</code>.</p>
+
+          <div class="tabs" id="apiTabs">
+            <button class="tab-btn active" data-tab-group="apiRef" data-tab="apiHardwareMap">HardwareMap</button>
+            <button class="tab-btn" data-tab-group="apiRef" data-tab="apiDcMotor">DcMotor</button>
+            <button class="tab-btn" data-tab-group="apiRef" data-tab="apiServo">Servo</button>
+            <button class="tab-btn" data-tab-group="apiRef" data-tab="apiCRServo">CRServo</button>
+            <button class="tab-btn" data-tab-group="apiRef" data-tab="apiGamepad">Gamepad</button>
+            <button class="tab-btn" data-tab-group="apiRef" data-tab="apiIMU">IMU &amp; MPU6050IMU</button>
+          </div>
+
+          <div id="apiContent"></div>
+        </section>
+
+        <!-- DRIVERS REFERENCE -->
+        <section id="drivers-reference">
+          <h2>🔧 Drivers cấp thấp &amp; Giao diện trừu tượng</h2>
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>IPwmOutput &amp; PCA9685Driver</h3>
+                <span class="file-tag">src/drivers/PCA9685Driver.h</span>
+              </div>
+              <p>Giao tiếp I2C mặc định tại <code>0x40</code>, sử dụng bộ dao động nội <code>25 MHz</code>. Công thức prescale theo datasheet PCA9685 mục 7.3.5: <code>round(25000000 / (4096 * freqHz)) - 1</code> (giới hạn tần số <code>24..1526 Hz</code>).</p>
+              <ul>
+                <li><code>setDuty(ch, 0)</code> → ghi <code>0x1000</code> vào OFF_H (FULL OFF).</li>
+                <li><code>setDuty(ch, 4096)</code> → ghi <code>0x1000</code> vào ON_H (FULL ON).</li>
+                <li><code>setPulseUs(ch, us)</code> → tự quy đổi sang tick 12-bit theo <code>freqHz_</code>.</li>
+                <li><code>allOff()</code> → tắt toàn bộ 16 kênh qua thanh ghi <code>0xFD</code>.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>PS2Driver &amp; MPU6050Driver</h3>
+                <span class="file-tag">src/drivers/PS2Driver.h · MPU6050Driver.h</span>
+              </div>
+              <p><strong>PS2Driver</strong> dùng bit-banged SPI Mode 3 (LSB first, <code>CLK_HALF_PERIOD = 6 us</code>) tương thích hoàn toàn với ESP32-C3 (không dùng thanh ghi cổng AVR).</p>
+              <ul>
+                <li>Kiểm tra byte ACK <code>0x5A</code> (byte 2) và mode hợp lệ (<code>0x41</code> Digital, <code>0x73</code> Analog, <code>0x79</code> DS2).</li>
+                <li>Nếu tay cầm tự reset về Digital (<code>0x41</code>), driver tự gửi lại chuỗi <code>configureAnalogMode()</code>.</li>
+                <li><strong>MPU6050Driver</strong> đọc thanh ghi <code>WHO_AM_I (0x75)</code> để xác thực trước khi cấu hình <code>PWR_MGMT_1 = 0x01</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXAMPLES -->
+        <section id="examples">
+          <h2>💡 Bộ 5 Examples &amp; TeamCode</h2>
+          <p>Toàn bộ 5 bài mẫu nằm trong thư mục <code>examples/</code> (mỗi bài 1 file <code>.ino</code> độc lập, Serial <code>115200</code> baud) kèm khung <code>teamcode/src/main.cpp</code>.</p>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="exGroup" data-tab="ex1">01_DcMotor</button>
+            <button class="tab-btn" data-tab-group="exGroup" data-tab="ex2">02_Servo</button>
+            <button class="tab-btn" data-tab-group="exGroup" data-tab="ex3">03_CRServo</button>
+            <button class="tab-btn" data-tab-group="exGroup" data-tab="ex4">04_Gamepad</button>
+            <button class="tab-btn" data-tab-group="exGroup" data-tab="ex5">05_IMU</button>
+            <button class="tab-btn" data-tab-group="exGroup" data-tab="exTeleop">TeleOp Gợi ý</button>
+          </div>
+          <div id="exampleViewer"></div>
+        </section>
+
+        <!-- TESTING & BUILD -->
+        <section id="testing">
+          <h2>✅ Kiểm thử Native Unit Test &amp; Biên dịch Firmware</h2>
+          <p>Bộ kiểm thử sử dụng framework <strong>Unity</strong> chạy trực tiếp trên PC (<code>-e native</code>) thông qua <code>beginWithDrivers()</code>, <code>MockPwmOutput</code> và <code>MockIMU</code>.</p>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>6 Test Cases hiện có</h3>
+                <span class="file-tag">test/test_native/test_sdk.cpp</span>
+              </div>
+              <ol style="padding-left: 18px; margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                <li><code>test_dc_motor_power_direction_and_brake</code> — Kiểm tra BRAKE (4096/4096), FLOAT (0/0), clamp &gt; 1.0, đảo chiều <code>REVERSE</code>.</li>
+                <li><code>test_servo_range_scale_and_reverse</code> — Kiểm tra dải 500..2500 us, <code>setAngle</code>, <code>scaleRange(0.2, 0.8)</code> và đảo chiều.</li>
+                <li><code>test_cr_servo_power</code> — Kiểm tra xung trung tâm 1500 us, max 2000 us, min 1000 us và <code>REVERSE</code>.</li>
+                <li><code>test_gamepad_ps2_decoding_deadzone_and_timeout</code> — Kiểm tra active-LOW, deadzone 0.1, <code>wasJustPressed/Released</code>, timeout 500 ms.</li>
+                <li><code>test_hardware_map_lookup_and_stop_all</code> — Kiểm tra <code>get&lt;T&gt;</code>, out-of-range trả <code>nullptr</code> và <code>stopAllMotors()</code>.</li>
+                <li><code>test_default_pin_map_channels</code> — Kiểm tra pin mặc định ESP32-C3 (SDA 8, SCL 9, PS2 6/2/10/7) và kênh PCA9685 của M1..M4, Servo.</li>
+              </ol>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Lệnh CLI PlatformIO</h3>
+                <span class="file-tag">Terminal</span>
+              </div>
+              <div class="code-wrap">
+                <div class="code-bar"><span>Chạy Unit Test &amp; Build</span><button class="copy-btn" data-copy="cliCommands">Copy</button></div>
+                <pre id="cliCommands"># 1. Chạy bộ kiểm thử Unity trên PC (không cần cắm mạch)
+pio test -e native
+
+# 2. Biên dịch firmware cho mạch ThingBot WT32C3-S5
+pio run -e wt32c3
+
+# 3. Nạp firmware và mở Serial Monitor (115200 baud)
+pio run -e wt32c3 -t upload -t monitor</pre>
+              </div>
+              <div class="callout warn">
+                Lưu ý: Thư mục <code>platformio.ini</code> đang đặt <code>src_dir = teamcode/src</code>. Khi muốn chạy thử từng bài mẫu, đổi <code>src_dir = examples/01_DcMotor</code> (hoặc <code>02_Servo</code> .. <code>05_IMU</code>).
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. THEME & MOBILE SIDEBAR
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem('thingbot_docs_theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      htmlEl.setAttribute('data-theme', savedTheme);
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      localStorage.setItem('thingbot_docs_theme', next);
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+    sidebar.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => sidebar.classList.remove('open'));
+    });
+
+    // =========================================================================
+    // 2. COPY BUTTONS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      const targetId = btn.getAttribute('data-copy');
+      const targetEl = targetId ? document.getElementById(targetId) : btn.closest('.code-wrap')?.querySelector('pre');
+      if (!targetEl) return;
+      navigator.clipboard.writeText(targetEl.textContent).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      });
+    });
+
+    // =========================================================================
+    // 3. TABS HELPER
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      const group = btn.getAttribute('data-tab-group');
+      const tab = btn.getAttribute('data-tab');
+      if (!group || !tab) return;
+
+      document.querySelectorAll(`.tab-btn[data-tab-group="${group}"]`).forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const panels = document.querySelectorAll(`.tab-panel[data-tab-group="${group}"]`);
+      if (panels.length > 0) {
+        panels.forEach((p) => p.classList.toggle('active', p.id === tab));
+      }
+      if (group === 'apiRef') renderApiTab(tab);
+      if (group === 'exGroup') renderExampleTab(tab);
+    });
+
+    // =========================================================================
+    // 4. INTERACTIVE ARCHITECTURE
+    // =========================================================================
+    const ARCH_DATA = {
+      app: {
+        title: 'Application Layer (setup / loop)',
+        file: 'teamcode/src/main.cpp · examples/*/*.ino',
+        desc: 'Code điều khiển robot của người dùng. Khai báo một instance HardwareMap, gọi hardwareMap.begin() trong setup() và gọi hardwareMap.update() ở đầu mỗi vòng loop().',
+        links: ['HardwareMap', 'ThingBotConfig', 'DcMotor / Servo / Gamepad / IMU']
+      },
+      hwmap: {
+        title: 'HardwareMap',
+        file: 'src/HardwareMap.h / .cpp',
+        desc: 'Trung tâm đăng ký và quản lý vòng đời thiết bị. Khởi tạo I2C Wire, PCA9685, PS2Driver, MPU6050IMU; cung cấp template get<T>(name) không cần RTTI và thực thi fail-safe dừng toàn bộ motor khi tay cầm PS2 mất kết nối.',
+        links: ['ThingBotConfig', 'IPwmOutput', 'PS2Driver', 'MPU6050IMU']
+      },
+      config: {
+        title: 'ThingBotConfig',
+        file: 'src/ThingBotConfig.h',
+        desc: 'Struct chứa toàn bộ chân GPIO I2C (SDA=8, SCL=9), địa chỉ I2C (0x40, 0x68), tần số PWM 50Hz, chân PS2 (6,2,10,7), bảng kênh của 4 motor & 8 servo, và tùy chọn fail-safe.',
+        links: ['HardwareMap::begin(config)']
+      },
+      dcmotor: {
+        title: 'DcMotor',
+        file: 'src/hardware/DcMotor.h / .cpp',
+        desc: 'Điều khiển 1 động cơ DC qua 2 kênh PWM (IN1, IN2). Hỗ trợ setPower(-1..1), setDirection(FORWARD/REVERSE) và ZeroPowerBehavior::BRAKE (4096/4096) hoặc FLOAT (0/0).',
+        links: ['IPwmOutput', 'HardwareMap::get<DcMotor>("motor1".."motor4")']
+      },
+      servo: {
+        title: 'Servo & CRServo',
+        file: 'src/hardware/Servo.h · src/hardware/CRServo.h',
+        desc: 'Cả hai đều dùng chung mảng kênh servo0..servo7 trên PCA9685 (50 Hz). Servo hỗ trợ setAngle(0..180), setPosition(0..1), scaleRange(min, max). CRServo hỗ trợ setPower(-1..1) quanh xung trung tâm 1500 us.',
+        links: ['IPwmOutput', 'HardwareMap::get<Servo>', 'HardwareMap::get<CRServo>']
+      },
+      gamepad: {
+        title: 'Gamepad',
+        file: 'src/hardware/Gamepad.h / .cpp',
+        desc: 'Giải mã gói tin 9 byte từ PS2Driver thành 16 nút PlayStation (cross, circle, square, triangle, l1..r3, dpad_*, start, select) và 4 trục analog có deadzone + edge detection wasJustPressed/wasJustReleased.',
+        links: ['PS2Driver', 'HardwareMap::gamepad1', 'GamepadButton']
+      },
+      imu: {
+        title: 'IMU & MPU6050IMU',
+        file: 'src/hardware/IMU.h · src/hardware/MPU6050IMU.h',
+        desc: 'Giao diện trừu tượng IMU cho phép thay thế cảm biến khác (BNO055, ICM20948...) dễ dàng. MPU6050IMU bọc MPU6050Driver mặc định qua I2C 0x68.',
+        links: ['MPU6050Driver', 'YawPitchRollAngles']
+      },
+      ipwm: {
+        title: 'IPwmOutput (Abstraction)',
+        file: 'src/drivers/IPwmOutput.h',
+        desc: 'Lớp thuần ảo gồm setDuty(channel, 0..4096) và setPulseUs(channel, us). Tách biệt logic thiết bị khỏi Wire.h giúp chạy Unit Test trên môi trường native bằng MockPwmOutput.',
+        links: ['PCA9685Driver', 'MockPwmOutput (test_sdk.cpp)']
+      },
+      pca: {
+        title: 'PCA9685Driver',
+        file: 'src/drivers/PCA9685Driver.h / .cpp',
+        desc: 'Driver thuần TwoWire điều khiển chip PCA9685 16 kênh 12-bit PWM (địa chỉ mặc định 0x40, dao động nội 25 MHz, mặc định 50 Hz cho servo).',
+        links: ['IPwmOutput', 'Wire']
+      },
+      ps2drv: {
+        title: 'PS2Driver',
+        file: 'src/drivers/PS2Driver.h / .cpp',
+        desc: 'Driver bit-banged SPI Mode 3 (LSB first) thuần GPIO ESP32-C3, không phụ thuộc thanh ghi AVR. Tự động cấu hình Analog mode (0x73/0x79) và khóa lại nếu tay cầm reset về Digital (0x41).',
+        links: ['Gamepad']
+      },
+      mpudrv: {
+        title: 'MPU6050Driver',
+        file: 'src/drivers/MPU6050Driver.h / .cpp',
+        desc: 'Driver thuần TwoWire cho MPU6050: xác thực WHO_AM_I, lấy mẫu 200 Hz, hiệu chuẩn gyro bias (calibrate), tính Pitch/Roll qua bộ lọc bù (alpha = 0.98) và tích phân Yaw [-180, 180].',
+        links: ['MPU6050IMU']
+      }
+    };
+
+    function renderArchDetail(key) {
+      const item = ARCH_DATA[key];
+      if (!item) return;
+      document.getElementById('archDetailCard').innerHTML = `
+        <div class="card-header">
+          <h3 style="margin:0">${item.title}</h3>
+          <span class="file-tag">${item.file}</span>
+        </div>
+        <p>${item.desc}</p>
+        <div style="margin-top:14px;">
+          <small style="color:var(--text-muted); display:block; margin-bottom:6px;">Thành phần liên quan:</small>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${item.links.map((l) => `<code>${l}</code>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    document.querySelectorAll('.arch-node').forEach((node) => {
+      node.addEventListener('click', () => {
+        document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
+        node.classList.add('selected');
+        renderArchDetail(node.getAttribute('data-arch'));
+      });
+    });
+    renderArchDetail('app');
+
+    // =========================================================================
+    // 5. PINOUT NOTES & CONFIG GENERATOR
+    // =========================================================================
+    const PIN_NOTES = {
+      i2c: '<strong>I2C Bus dùng chung:</strong> PCA9685 (<code>0x40</code>) và MPU6050 (<code>0x68</code>) dùng chung bus <code>Wire</code> trên ESP32-C3 (<code>SDA = GPIO 8</code>, <code>SCL = GPIO 9</code>, clock <code>400000 Hz</code>).',
+      ps2: '<strong>Tay cầm PS2 (SPI Mode 3 bit-banged):</strong> <code>CLK=6</code>, <code>CMD=2 (DOUT)</code>, <code>ATT=10 (CS active LOW)</code>, <code>DAT=7 (DIN, INPUT_PULLUP)</code>.',
+      m1: '<strong>Motor 1:</strong> Tra cứu bằng <code>hardwareMap.get&lt;DcMotor&gt;("motor1")</code>. Dùng PCA9685 kênh <code>IN1=2</code>, <code>IN2=3</code>.',
+      m2: '<strong>Motor 2:</strong> Tra cứu bằng <code>hardwareMap.get&lt;DcMotor&gt;("motor2")</code>. Dùng PCA9685 kênh <code>IN1=4</code>, <code>IN2=5</code>.',
+      m3: '<strong>Motor 3:</strong> Tra cứu bằng <code>hardwareMap.get&lt;DcMotor&gt;("motor3")</code>. Lưu ý thứ tự chân mạch: <code>IN1=7</code>, <code>IN2=6</code>.',
+      m4: '<strong>Motor 4:</strong> Tra cứu bằng <code>hardwareMap.get&lt;DcMotor&gt;("motor4")</code>. Lưu ý thứ tự chân mạch: <code>IN1=1</code>, <code>IN2=0</code>.',
+      servos: '<strong>8 kênh Servo:</strong> Tên <code>"servo0".."servo7"</code> ánh xạ tới kênh PCA9685 <code>{12, 11, 10, 9, 8, 13, 14, 15}</code> (khớp cổng SERVO_1..SERVO_5 + 3 kênh dự phòng). Có thể lấy bằng <code>get&lt;Servo&gt;</code> hoặc <code>get&lt;CRServo&gt;</code>.',
+      imu: '<strong>IMU MPU6050:</strong> Tra cứu bằng <code>hardwareMap.get&lt;IMU&gt;("imu")</code>. Giao tiếp I2C địa chỉ <code>0x68</code>. Kiểm tra trạng thái bằng <code>hardwareMap.isImuConnected()</code>.'
+    };
+    function showPinNote(key) {
+      document.getElementById('pinDetailNote').innerHTML = PIN_NOTES[key] || '';
+    }
+    document.querySelectorAll('#pinoutTable tbody tr').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        document.querySelectorAll('#pinoutTable tbody tr').forEach((r) => r.classList.remove('selected'));
+        tr.classList.add('selected');
+        showPinNote(tr.getAttribute('data-pin'));
+      });
+    });
+    showPinNote('i2c');
+
+    const cfgInputs = ['cfgSda', 'cfgScl', 'cfgClk', 'cfgCmd', 'cfgAtt', 'cfgDat', 'cfgFreq', 'cfgTimeout', 'revM1', 'revM2', 'revM3', 'revM4', 'cfgFailsafe'];
+    function updateConfigGenerator() {
+      const sda = document.getElementById('cfgSda').value || 8;
+      const scl = document.getElementById('cfgScl').value || 9;
+      const clk = document.getElementById('cfgClk').value || 6;
+      const cmd = document.getElementById('cfgCmd').value || 2;
+      const att = document.getElementById('cfgAtt').value || 10;
+      const dat = document.getElementById('cfgDat').value || 7;
+      const freq = Number(document.getElementById('cfgFreq').value || 50).toFixed(1);
+      const timeout = document.getElementById('cfgTimeout').value || 500;
+      const r1 = document.getElementById('revM1').checked;
+      const r2 = document.getElementById('revM2').checked;
+      const r3 = document.getElementById('revM3').checked;
+      const r4 = document.getElementById('revM4').checked;
+      const fs = document.getElementById('cfgFailsafe').checked;
+
+      const code = `ThingBotConfig config;
+config.sdaPin = ${sda};
+config.sclPin = ${scl};
+config.pwmFrequencyHz = ${freq}f;
+
+config.ps2ClkPin = ${clk};
+config.ps2CmdPin = ${cmd};
+config.ps2AttPin = ${att};
+config.ps2DatPin = ${dat};
+
+config.motors[0].reversed = ${r1}; // motor1
+config.motors[1].reversed = ${r2}; // motor2
+config.motors[2].reversed = ${r3}; // motor3
+config.motors[3].reversed = ${r4}; // motor4
+
+config.stopMotorsOnPs2Disconnect = ${fs};
+config.ps2TimeoutMs = ${timeout};
+
+hardwareMap.begin(config);`;
+      document.getElementById('generatedConfigCode').textContent = code;
+    }
+    cfgInputs.forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateConfigGenerator);
+      document.getElementById(id).addEventListener('change', updateConfigGenerator);
+    });
+    document.getElementById('resetCfgBtn').addEventListener('click', () => {
+      document.getElementById('cfgSda').value = 8;
+      document.getElementById('cfgScl').value = 9;
+      document.getElementById('cfgClk').value = 6;
+      document.getElementById('cfgCmd').value = 2;
+      document.getElementById('cfgAtt').value = 10;
+      document.getElementById('cfgDat').value = 7;
+      document.getElementById('cfgFreq').value = 50;
+      document.getElementById('cfgTimeout').value = 500;
+      ['revM1', 'revM2', 'revM3', 'revM4'].forEach((id) => { document.getElementById(id).checked = false; });
+      document.getElementById('cfgFailsafe').checked = true;
+      updateConfigGenerator();
+    });
+    updateConfigGenerator();
+
+    // =========================================================================
+    // 6. SIMULATOR: DCMOTOR
+    // =========================================================================
+    let motorAngle = 0;
+    let motorEffSpeed = 0.5;
+    function setMotorPreset(val) {
+      document.getElementById('motorPowerSlider').value = val;
+      updateMotorSim();
+    }
+    function updateMotorSim() {
+      let power = parseFloat(document.getElementById('motorPowerSlider').value);
+      if (power > 1.0) power = 1.0;
+      if (power < -1.0) power = -1.0;
+      if (Math.abs(power) < 1e-4) power = 0.0;
+
+      const dir = document.getElementById('motorDirSelect').value;
+      const zeroMode = document.getElementById('motorZeroSelect').value;
+      const effective = dir === 'REVERSE' ? -power : power;
+      motorEffSpeed = effective;
+
+      let in1 = 0, in2 = 0;
+      let statusHtml = '';
+      if (effective === 0.0) {
+        if (zeroMode === 'BRAKE') {
+          in1 = 4096; in2 = 4096;
+          statusHtml = `<span class="dot dot-amber"></span><span>Dừng BRAKE (IN1=4096, IN2=4096)</span>`;
+        } else {
+          in1 = 0; in2 = 0;
+          statusHtml = `<span class="dot dot-red"></span><span>Thả trôi FLOAT (IN1=0, IN2=0)</span>`;
+        }
+      } else {
+        const duty = Math.round(Math.abs(effective) * 4096);
+        if (effective > 0) {
+          in1 = duty; in2 = 0;
+          statusHtml = `<span class="dot dot-green"></span><span>Đang quay thuận (PWM ${duty}/4096)</span>`;
+        } else {
+          in1 = 0; in2 = duty;
+          statusHtml = `<span class="dot dot-green"></span><span>Đang quay nghịch (PWM ${duty}/4096)</span>`;
+        }
+      }
+
+      document.getElementById('motorPowerLabel').textContent = parseFloat(document.getElementById('motorPowerSlider').value).toFixed(2);
+      document.getElementById('motorIn1Val').textContent = in1;
+      document.getElementById('motorIn2Val').textContent = in2;
+      document.getElementById('motorIn1Bar').style.width = `${(in1 / 4096) * 100}%`;
+      document.getElementById('motorIn2Bar').style.width = `${(in2 / 4096) * 100}%`;
+      document.getElementById('motorClampedVal').textContent = power.toFixed(2);
+      document.getElementById('motorEffVal').textContent = `${effective >= 0 ? '+' : ''}${effective.toFixed(2)} (${dir})`;
+      document.getElementById('motorStateBadge').innerHTML = statusHtml;
+    }
+    ['motorPowerSlider', 'motorDirSelect', 'motorZeroSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateMotorSim);
+      document.getElementById(id).addEventListener('change', updateMotorSim);
+    });
+    updateMotorSim();
+
+    // =========================================================================
+    // 7. SIMULATOR: SERVO & CRSERVO
+    // =========================================================================
+    let crEffSpeed = 0;
+    let crAngle = 0;
+
+    function updateServoSim() {
+      const deg = parseFloat(document.getElementById('servoAngleSlider').value);
+      const pos = Math.min(1, Math.max(0, deg / 180.0));
+      let sMin = Math.min(1, Math.max(0, parseFloat(document.getElementById('servoScaleMin').value) || 0));
+      let sMax = Math.min(1, Math.max(0, parseFloat(document.getElementById('servoScaleMax').value) || 1));
+      if (sMin > sMax) { const t = sMin; sMin = sMax; sMax = t; }
+      const minUs = parseFloat(document.getElementById('servoMinUs').value) || 500;
+      const maxUs = parseFloat(document.getElementById('servoMaxUs').value) || 2500;
+      const dir = document.getElementById('servoDirSelect').value;
+
+      const normalized = dir === 'REVERSE' ? (1.0 - pos) : pos;
+      const scaled = sMin + normalized * (sMax - sMin);
+      const pulseUs = minUs + scaled * (maxUs - minUs);
+      const ticks = Math.min(4095, Math.max(0, Math.round((pulseUs / 20000.0) * 4096.0)));
+      const dutyPct = (pulseUs / 20000.0) * 100.0;
+
+      document.getElementById('servoAngleLabel').textContent = `${deg.toFixed(1)}° (${pos.toFixed(2)})`;
+      document.getElementById('servoScaledVal').textContent = scaled.toFixed(3);
+      document.getElementById('servoPulseVal').textContent = `${pulseUs.toFixed(1)} µs`;
+      document.getElementById('servoTicksVal').textContent = `${ticks} / 4096`;
+      document.getElementById('servoDutyPctVal').textContent = `${dutyPct.toFixed(2)}%`;
+
+      const visualDeg = scaled * 180.0 - 90.0;
+      document.getElementById('servoArm').setAttribute('transform', `rotate(${visualDeg.toFixed(1)} 130 140)`);
+
+      // Draw safe arc from sMin..sMax on semicircle
+      const a1 = Math.PI * (1 - sMin);
+      const a2 = Math.PI * (1 - sMax);
+      const r = 95, cx = 130, cy = 140;
+      const x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2), y2 = cy - r * Math.sin(a2);
+      document.getElementById('servoSafeArc').setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    }
+    ['servoAngleSlider', 'servoScaleMin', 'servoScaleMax', 'servoMinUs', 'servoMaxUs', 'servoDirSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateServoSim);
+      document.getElementById(id).addEventListener('change', updateServoSim);
+    });
+    updateServoSim();
+
+    function updateCRServoSim() {
+      let power = parseFloat(document.getElementById('crPowerSlider').value);
+      if (Math.abs(power) < 1e-4) power = 0;
+      const minUs = parseFloat(document.getElementById('crMinUs').value) || 1000;
+      const centerUs = parseFloat(document.getElementById('crCenterUs').value) || 1500;
+      const maxUs = parseFloat(document.getElementById('crMaxUs').value) || 2000;
+      const dir = document.getElementById('crDirSelect').value;
+
+      const eff = dir === 'REVERSE' ? -power : power;
+      crEffSpeed = eff;
+      let pulseUs = centerUs;
+      if (eff > 0) pulseUs = centerUs + eff * (maxUs - centerUs);
+      else if (eff < 0) pulseUs = centerUs + eff * (centerUs - minUs);
+      const ticks = Math.min(4095, Math.max(0, Math.round((pulseUs / 20000.0) * 4096.0)));
+
+      document.getElementById('crPowerLabel').textContent = power.toFixed(2);
+      document.getElementById('crPulseVal').textContent = `${pulseUs.toFixed(1)} µs`;
+      document.getElementById('crTicksVal').textContent = `${ticks} / 4096`;
+
+      const badge = document.getElementById('crStateBadge');
+      if (eff === 0) {
+        badge.innerHTML = `<span class="dot dot-amber"></span><span>Trung tâm (${pulseUs.toFixed(1)} µs — Đứng yên)</span>`;
+      } else if (eff > 0) {
+        badge.innerHTML = `<span class="dot dot-green"></span><span>Quay thuận (${pulseUs.toFixed(1)} µs)</span>`;
+      } else {
+        badge.innerHTML = `<span class="dot dot-green"></span><span>Quay nghịch (${pulseUs.toFixed(1)} µs)</span>`;
+      }
+    }
+    ['crPowerSlider', 'crMinUs', 'crCenterUs', 'crMaxUs', 'crDirSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateCRServoSim);
+      document.getElementById(id).addEventListener('change', updateCRServoSim);
+    });
+    updateCRServoSim();
+
+    // Animation loop for DcMotor & CRServo rotors
+    function animateRotors() {
+      if (motorEffSpeed !== 0) {
+        motorAngle = (motorAngle + motorEffSpeed * 8) % 360;
+        document.getElementById('motorRotor').setAttribute('transform', `rotate(${motorAngle.toFixed(1)} 100 100)`);
+      }
+      if (crEffSpeed !== 0) {
+        crAngle = (crAngle + crEffSpeed * 7) % 360;
+        document.getElementById('crWheel').setAttribute('transform', `rotate(${crAngle.toFixed(1)} 100 100)`);
+      }
+      requestAnimationFrame(animateRotors);
+    }
+    requestAnimationFrame(animateRotors);
+
+    // =========================================================================
+    // 8. SIMULATOR: GAMEPAD
+    // =========================================================================
+    let gpMask = 0;
+    const BTN_FIELD_MAP = [
+      ['SELECT', 0x0001, 'select'], ['L3', 0x0002, 'l3'], ['R3', 0x0004, 'r3'], ['START', 0x0008, 'start'],
+      ['DPAD_UP', 0x0010, 'dpad_up'], ['DPAD_RIGHT', 0x0020, 'dpad_right'], ['DPAD_DOWN', 0x0040, 'dpad_down'], ['DPAD_LEFT', 0x0080, 'dpad_left'],
+      ['L2', 0x0100, 'l2'], ['R2', 0x0200, 'r2'], ['L1', 0x0400, 'l1'], ['R1', 0x0800, 'r1'],
+      ['TRIANGLE', 0x1000, 'triangle'], ['CIRCLE', 0x2000, 'circle'], ['CROSS', 0x4000, 'cross'], ['SQUARE', 0x8000, 'square']
+    ];
+
+    function normalizeAxis(rawByte, deadzone) {
+      let v = (rawByte - 128) / 127.0;
+      if (v > 1) v = 1;
+      if (v < -1) v = -1;
+      const absV = Math.abs(v);
+      if (absV <= deadzone) return 0;
+      const scaled = (absV - deadzone) / (1.0 - deadzone);
+      return v < 0 ? -scaled : scaled;
+    }
+
+    function updateGamepadUI(edgeMsg) {
+      const deadzone = parseFloat(document.getElementById('gpDeadzone').value);
+      document.getElementById('gpDeadzoneLabel').textContent = deadzone.toFixed(2);
+
+      const lxRaw = parseInt(document.getElementById('gpLx').value, 10);
+      const lyRaw = parseInt(document.getElementById('gpLy').value, 10);
+      const rxRaw = parseInt(document.getElementById('gpRx').value, 10);
+      const ryRaw = parseInt(document.getElementById('gpRy').value, 10);
+
+      const lx = normalizeAxis(lxRaw, deadzone);
+      const ly = normalizeAxis(lyRaw, deadzone);
+      const rx = normalizeAxis(rxRaw, deadzone);
+      const ry = normalizeAxis(ryRaw, deadzone);
+
+      document.getElementById('gpLeftVal').textContent = `${lx.toFixed(2)} / ${ly.toFixed(2)}`;
+      document.getElementById('gpRightVal').textContent = `${rx.toFixed(2)} / ${ry.toFixed(2)}`;
+
+      const activeFields = [];
+      BTN_FIELD_MAP.forEach(([, bit, field]) => {
+        if ((gpMask & bit) !== 0) activeFields.push(`gp.${field} = true`);
+      });
+      document.getElementById('gpPressedList').textContent = activeFields.length ? activeFields.join(', ') : '(none)';
+      if (edgeMsg) document.getElementById('gpEdgeEvent').textContent = edgeMsg;
+
+      const byte3 = (~gpMask) & 0xFF;
+      const byte4 = (~(gpMask >> 8)) & 0xFF;
+      const pkt = [0xFF, 0x73, 0x5A, byte3, byte4, rxRaw, ryRaw, lxRaw, lyRaw];
+      const hex = pkt.map((b) => '0x' + b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      document.getElementById('gpPacketHex').textContent =
+        `packet[9] = { ${hex} }\n// [1]=0x73 Analog | [2]=0x5A ACK | [3..4]=active-LOW buttons | [5..8]=RX,RY,LX,LY`;
+    }
+
+    document.querySelectorAll('.gp-btn').forEach((btnEl) => {
+      btnEl.addEventListener('click', () => {
+        const name = btnEl.getAttribute('data-btn');
+        const bit = parseInt(btnEl.getAttribute('data-bit'), 16);
+        const wasOn = (gpMask & bit) !== 0;
+        if (wasOn) {
+          gpMask &= ~bit;
+          btnEl.classList.remove('pressed');
+          updateGamepadUI(`wasJustReleased(GamepadButton::${name}) == true`);
+        } else {
+          gpMask |= bit;
+          btnEl.classList.add('pressed');
+          updateGamepadUI(`wasJustPressed(GamepadButton::${name}) == true`);
+        }
+      });
+    });
+    ['gpLx', 'gpLy', 'gpRx', 'gpRy', 'gpDeadzone'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => updateGamepadUI());
+    });
+    document.getElementById('gpResetBtn').addEventListener('click', () => {
+      gpMask = 0;
+      document.querySelectorAll('.gp-btn').forEach((b) => b.classList.remove('pressed'));
+      ['gpLx', 'gpLy', 'gpRx', 'gpRy'].forEach((id) => { document.getElementById(id).value = 128; });
+      updateGamepadUI('reset() — tất cả nút & cần analog về trạng thái nghỉ');
+    });
+    updateGamepadUI();
+
+    // =========================================================================
+    // 9. SIMULATOR: IMU
+    // =========================================================================
+    let imuYawOffset = 0;
+    function wrapAngle180(angle) {
+      let a = angle;
+      while (a > 180) a -= 360;
+      while (a <= -180) a += 360;
+      return a;
+    }
+    function updateImuSim() {
+      const yawRaw = parseFloat(document.getElementById('imuYawSlider').value);
+      const pitch = parseFloat(document.getElementById('imuPitchSlider').value);
+      const roll = parseFloat(document.getElementById('imuRollSlider').value);
+      const yaw = wrapAngle180(yawRaw - imuYawOffset);
+
+      document.getElementById('imuYawRawLabel').textContent = `${yawRaw.toFixed(0)}°`;
+      document.getElementById('imuPitchLabel').textContent = `${pitch.toFixed(0)}°`;
+      document.getElementById('imuRollLabel').textContent = `${roll.toFixed(0)}°`;
+
+      document.getElementById('imuYawOut').textContent = `${yaw.toFixed(1)}°`;
+      document.getElementById('imuOffsetOut').textContent = `${imuYawOffset.toFixed(1)}°`;
+      document.getElementById('imuPitchOut').textContent = `${pitch.toFixed(1)}°`;
+      document.getElementById('imuRollOut').textContent = `${roll.toFixed(1)}°`;
+
+      const scaleY = Math.cos((pitch * Math.PI) / 180);
+      const scaleX = Math.cos((roll * Math.PI) / 180);
+      document.getElementById('imuBoardGroup').setAttribute(
+        'transform',
+        `translate(120,110) rotate(${yaw.toFixed(1)}) scale(${scaleX.toFixed(2)}, ${scaleY.toFixed(2)})`
+      );
+      document.getElementById('imuHorizonStatus').textContent =
+        `Yaw = ${yaw.toFixed(1)}° | Pitch = ${pitch.toFixed(1)}° | Roll = ${roll.toFixed(1)}°`;
+    }
+    ['imuYawSlider', 'imuPitchSlider', 'imuRollSlider'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateImuSim);
+    });
+    document.getElementById('imuResetYawBtn').addEventListener('click', () => {
+      imuYawOffset = parseFloat(document.getElementById('imuYawSlider').value);
+      updateImuSim();
+    });
+    document.getElementById('imuResetAllBtn').addEventListener('click', () => {
+      imuYawOffset = 0;
+      document.getElementById('imuYawSlider').value = 0;
+      document.getElementById('imuPitchSlider').value = 0;
+      document.getElementById('imuRollSlider').value = 0;
+      updateImuSim();
+    });
+    updateImuSim();
+
+    // =========================================================================
+    // 10. API REFERENCE DATA
+    // =========================================================================
+    const API_TABS = {
+      apiHardwareMap: {
+        file: 'src/HardwareMap.h',
+        summary: 'Đăng ký, khởi tạo và tra cứu thiết bị theo tên cố định; tự động poll PS2, cập nhật IMU và thực thi fail-safe khi mất tay cầm.',
+        methods: [
+          ['bool begin(const ThingBotConfig& config = ThingBotConfig{}, TwoWire& wire = Wire)', 'Khởi tạo I2C, PCA9685, PS2Driver và MPU6050IMU. Trả về true nếu PCA9685 phản hồi trên bus.'],
+          ['bool beginWithDrivers(const ThingBotConfig& config, IPwmOutput* pwm, IMU* customImu = nullptr)', 'Khởi tạo với PWM/IMU tự tiêm (dùng cho mock test hoặc cảm biến IMU tùy biến).'],
+          ['void update()', 'Đọc gói PS2 mới nhất, cập nhật bộ lọc IMU và chạy fail-safe. Gọi 1 lần ở đầu loop().'],
+          ['void stopAllMotors()', 'Lập tức đặt power = 0.0 cho cả 4 động cơ DC (motor1..motor4).'],
+          ['template <typename T> T* get(const char* name)', 'Tra cứu thiết bị: "motor1".."motor4", "servo0".."servo7", "imu", "gamepad1". Trả về nullptr nếu sai tên.'],
+          ['bool isPcaConnected() const', 'Kiểm tra PCA9685 đã khởi tạo thành công chưa.'],
+          ['bool isImuConnected() const', 'Kiểm tra IMU khác nullptr và isInitialized() == true.'],
+          ['Gamepad gamepad1', 'Thành viên public đại diện tay cầm PS2 số 1 (cũng lấy được qua get<Gamepad>("gamepad1")).']
+        ]
+      },
+      apiDcMotor: {
+        file: 'src/hardware/DcMotor.h',
+        summary: 'Điều khiển động cơ DC bằng 2 kênh PWM (IN1/IN2) trên PCA9685. Enum: Direction { FORWARD, REVERSE }, ZeroPowerBehavior { BRAKE, FLOAT }.',
+        methods: [
+          ['void setDirection(Direction direction)', 'Đặt chiều quay (FORWARD hoặc REVERSE) và áp dụng ngay ra PWM.'],
+          ['Direction getDirection() const', 'Lấy chiều quay hiện tại.'],
+          ['void setZeroPowerBehavior(ZeroPowerBehavior behavior)', 'Chọn BRAKE (hãm cứng 4096/4096) hoặc FLOAT (thả trôi 0/0) khi power = 0.'],
+          ['ZeroPowerBehavior getZeroPowerBehavior() const', 'Lấy chế độ dừng hiện tại.'],
+          ['void setPower(double power)', 'Đặt công suất trong [-1.0, 1.0] (tự clamp; |power| < 1e-4 quy về 0.0).'],
+          ['double getPower() const', 'Đọc lại giá trị power đã lưu.']
+        ]
+      },
+      apiServo: {
+        file: 'src/hardware/Servo.h',
+        summary: 'Điều khiển RC Servo góc chuẩn (mặc định 500..2500 us) trên kênh PCA9685. Hỗ trợ giới hạn vùng an toàn scaleRange.',
+        methods: [
+          ['void setDirection(Direction direction)', 'Đặt chiều FORWARD hoặc REVERSE (lật 1.0 - position).'],
+          ['void scaleRange(double minPosition, double maxPosition)', 'Giới hạn đầu ra chuẩn hóa vào [minPosition, maxPosition] trong [0.0, 1.0].'],
+          ['void setPulseRange(float minUs, float maxUs)', 'Tùy chỉnh độ rộng xung vật lý (µs), mặc định 500.0f .. 2500.0f.'],
+          ['void setPosition(double position)', 'Đưa servo về vị trí chuẩn hóa trong [0.0, 1.0].'],
+          ['double getPosition() const', 'Đọc lại vị trí chuẩn hóa hiện tại (mặc định 0.5).'],
+          ['void setAngle(double degrees)', 'Hàm tiện ích nhận góc [0.0, 180.0], tự quy đổi sang setPosition(degrees / 180.0).']
+        ]
+      },
+      apiCRServo: {
+        file: 'src/hardware/CRServo.h',
+        summary: 'Điều khiển Servo quay liên tục 360° theo tốc độ [-1.0, 1.0]. Điểm trung tâm mặc định là 1500 us.',
+        methods: [
+          ['void setDirection(Direction direction)', 'Đảo chiều quay bằng CRServo::Direction::REVERSE.'],
+          ['void setPulseRange(float minUs, float centerUs, float maxUs)', 'Chỉnh dải xung (mặc định 1000..1500..2000 us) để triệt tiêu trôi khi setPower(0.0).'],
+          ['void setPower(double power)', 'Đặt tốc độ quay trong [-1.0, 1.0]; 0.0 phát xung centerUs để đứng yên.'],
+          ['double getPower() const', 'Lấy giá trị power hiện tại.']
+        ]
+      },
+      apiGamepad: {
+        file: 'src/hardware/Gamepad.h',
+        summary: 'Bản đồ tay cầm PS2 theo tên nút PlayStation chuẩn FTC. Trục Y hướng lên là -1.0, hướng xuống là +1.0.',
+        methods: [
+          ['float left_stick_x, left_stick_y, right_stick_x, right_stick_y', '4 trục analog chuẩn hóa [-1.0, 1.0], mặc định deadzone = 0.05f.'],
+          ['bool cross, circle, square, triangle', '4 nút mặt phải PlayStation.'],
+          ['bool dpad_up, dpad_down, dpad_left, dpad_right', '4 nút điều hướng D-Pad.'],
+          ['bool l1, r1, l2, r2, l3, r3, start, select', 'Các nút vai, nhấn cần analog và nút trung tâm.'],
+          ['void setJoystickDeadzone(float deadzone)', 'Đặt vùng chết [0.0f, 0.9f] cho cả 4 trục analog.'],
+          ['bool isConnected() const', 'Trả về true nếu còn nhận gói hợp lệ trong khoảng ps2TimeoutMs (500 ms).'],
+          ['bool wasJustPressed(GamepadButton button) const', 'Bắt sườn lên: true ở đúng 1 frame nút vừa được nhấn.'],
+          ['bool wasJustReleased(GamepadButton button) const', 'Bắt sườn xuống: true ở đúng 1 frame nút vừa được nhả.']
+        ]
+      },
+      apiIMU: {
+        file: 'src/hardware/IMU.h · MPU6050IMU.h',
+        summary: 'Giao diện trừu tượng IMU và lớp cài đặt mặc định MPU6050IMU qua I2C (0x68).',
+        methods: [
+          ['void calibrate(uint16_t samples = 200)', 'Đo bias con quay khi robot đứng yên (mặc định 200 mẫu, ~400 ms).'],
+          ['bool update()', 'Đọc cảm biến thô và chạy bộ lọc bù; tự động gọi bởi hardwareMap.update().'],
+          ['void resetYaw()', 'Đặt hướng Yaw hiện tại làm mốc 0.0°.'],
+          ['YawPitchRollAngles getRobotYawPitchRollAngles() const', 'Trả về struct { yaw [-180..180], pitch, roll } tính bằng độ.'],
+          ['float getYaw() const / getPitch() const / getRoll() const', 'Đọc riêng từng góc Euler.'],
+          ['void getAccel(float& axG, float& ayG, float& azG) const', 'Đọc gia tốc tuyến tính theo đơn vị g.'],
+          ['void getGyro(float& gxDps, float& gyDps, float& gzDps) const', 'Đọc vận tốc góc đã trừ bias theo độ/giây.']
+        ]
+      }
+    };
+
+    function renderApiTab(tabKey) {
+      const data = API_TABS[tabKey];
+      if (!data) return;
+      document.getElementById('apiContent').innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h3 style="margin:0">${tabKey.replace('api', '')}</h3>
+            <span class="file-tag">${data.file}</span>
+          </div>
+          <p>${data.summary}</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Thành viên / Phương thức</th><th>Mô tả</th></tr></thead>
+              <tbody>
+                ${data.methods.map(([sig, desc]) => `<tr><td><code>${sig.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></td><td>${desc}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    renderApiTab('apiHardwareMap');
+
+    // =========================================================================
+    // 11. EXAMPLES VIEWER
+    // =========================================================================
+    const EXAMPLES = {
+      ex1: {
+        title: 'Bài 1: Điều khiển động cơ DC (01_DcMotor.ino)',
+        file: 'examples/01_DcMotor/01_DcMotor.ino',
+        note: 'Quay thuận 0.5 (2s) -> Dừng BRAKE (1s) -> Quay nghịch -0.5 (2s) -> Nghỉ (2s).',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+DcMotor* motor1 = nullptr;
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+
+    hardwareMap.begin();
+    if (!hardwareMap.isPcaConnected()) {
+        Serial.println("[LOI] Khong tim thay PCA9685 tren I2C.");
+        return;
+    }
+
+    motor1 = hardwareMap.get<DcMotor>("motor1");
+    if (motor1 == nullptr) return;
+
+    motor1->setDirection(DcMotor::Direction::FORWARD);
+    motor1->setZeroPowerBehavior(DcMotor::ZeroPowerBehavior::BRAKE);
+    motor1->setPower(0.0);
+}
+
+void loop() {
+    if (!hardwareMap.isPcaConnected() || motor1 == nullptr) { delay(1000); return; }
+    motor1->setPower(0.5);  delay(2000);
+    motor1->setPower(0.0);  delay(1000);
+    motor1->setPower(-0.5); delay(2000);
+    motor1->setPower(0.0);  delay(2000);
+}`
+      },
+      ex2: {
+        title: 'Bài 2: Điều khiển RC Servo góc (02_Servo.ino)',
+        file: 'examples/02_Servo/02_Servo.ino',
+        note: 'Dùng scaleRange(0.1, 0.9) để giới hạn hành trình an toàn rồi quay qua 0°, 90°, 180°.',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+Servo* servo = nullptr;
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    hardwareMap.begin();
+    if (!hardwareMap.isPcaConnected()) return;
+
+    servo = hardwareMap.get<Servo>("servo0");
+    if (servo == nullptr) return;
+
+    servo->scaleRange(0.1, 0.9);
+    servo->setPosition(0.5);
+}
+
+void loop() {
+    if (!hardwareMap.isPcaConnected() || servo == nullptr) { delay(1000); return; }
+    servo->setAngle(0.0);   delay(1500);
+    servo->setAngle(90.0);  delay(1500);
+    servo->setAngle(180.0); delay(1500);
+}`
+      },
+      ex3: {
+        title: 'Bài 3: Servo quay liên tục (03_CRServo.ino)',
+        file: 'examples/03_CRServo/03_CRServo.ino',
+        note: 'Dùng servo1 (cổng SERVO_2, kênh PCA9685 số 11) quay thuận/dừng/nghịch với setPower().',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+CRServo* crServo = nullptr;
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    hardwareMap.begin();
+    if (!hardwareMap.isPcaConnected()) return;
+
+    crServo = hardwareMap.get<CRServo>("servo1");
+    if (crServo == nullptr) return;
+    crServo->setPower(0.0);
+}
+
+void loop() {
+    if (!hardwareMap.isPcaConnected() || crServo == nullptr) { delay(1000); return; }
+    crServo->setPower(0.6);  delay(2000);
+    crServo->setPower(0.0);  delay(1500);
+    crServo->setPower(-0.6); delay(2000);
+    crServo->setPower(0.0);  delay(1500);
+}`
+      },
+      ex4: {
+        title: 'Bài 4: Đọc tay cầm PS2 (04_Gamepad.ino)',
+        file: 'examples/04_Gamepad/04_Gamepad.ino',
+        note: 'Gọi hardwareMap.update() đầu mỗi vòng loop(), bắt sự kiện wasJustPressed và in giá trị 4 trục.',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+uint32_t lastPrintMs = 0;
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    hardwareMap.begin();
+    hardwareMap.gamepad1.setJoystickDeadzone(0.08f);
+}
+
+void loop() {
+    hardwareMap.update();
+    auto& gp = hardwareMap.gamepad1;
+
+    if (gp.isConnected()) {
+        if (gp.wasJustPressed(GamepadButton::CROSS)) Serial.println("[EVENT] CROSS");
+        if (millis() - lastPrintMs >= 200) {
+            lastPrintMs = millis();
+            Serial.printf("LX=%.2f LY=%.2f RX=%.2f RY=%.2f | X=%d O=%d\\n",
+                gp.left_stick_x, gp.left_stick_y, gp.right_stick_x, gp.right_stick_y,
+                gp.cross, gp.circle);
+        }
+    }
+    delay(10);
+}`
+      },
+      ex5: {
+        title: 'Bài 5: Đọc cảm biến MPU6050 IMU (05_IMU.ino)',
+        file: 'examples/05_IMU/05_IMU.ino',
+        note: 'Hiệu chuẩn 200 mẫu khi mạch đứng yên, cập nhật bộ lọc trong loop() và hỗ trợ gửi "r" để resetYaw().',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+IMU* imu = nullptr;
+uint32_t lastPrintMs = 0;
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    hardwareMap.begin();
+    imu = hardwareMap.get<IMU>("imu");
+    if (!hardwareMap.isImuConnected() || imu == nullptr) return;
+
+    imu->calibrate(200);
+    imu->resetYaw();
+}
+
+void loop() {
+    hardwareMap.update();
+    if (Serial.available() > 0) {
+        const char cmd = static_cast<char>(Serial.read());
+        if ((cmd == 'r' || cmd == 'R') && hardwareMap.isImuConnected()) imu->resetYaw();
+    }
+    if (millis() - lastPrintMs >= 200 && hardwareMap.isImuConnected()) {
+        lastPrintMs = millis();
+        YawPitchRollAngles a = imu->getRobotYawPitchRollAngles();
+        Serial.printf("Yaw=%.1f Pitch=%.1f Roll=%.1f\\n", a.yaw, a.pitch, a.roll);
+    }
+    delay(10);
+}`
+      },
+      exTeleop: {
+        title: 'Mẫu TeamCode TeleOp kết hợp (Arcade Drive + Servo)',
+        file: 'teamcode/src/main.cpp (Gợi ý mở rộng)',
+        note: 'Kết hợp hardwareMap.gamepad1 điều khiển 2 động cơ trái/phải (lưu ý left_stick_y hướng lên là -1.0 nên cần đảo dấu -gp.left_stick_y).',
+        code: `#include <Arduino.h>
+#include <ThingBotSDK.h>
+
+HardwareMap hardwareMap;
+DcMotor* leftMotor = nullptr;
+DcMotor* rightMotor = nullptr;
+Servo* armServo = nullptr;
+
+void setup() {
+    Serial.begin(115200);
+    hardwareMap.begin();
+
+    leftMotor = hardwareMap.get<DcMotor>("motor1");
+    rightMotor = hardwareMap.get<DcMotor>("motor2");
+    armServo = hardwareMap.get<Servo>("servo0");
+
+    if (rightMotor) rightMotor->setDirection(DcMotor::Direction::REVERSE);
+    if (armServo) {
+        armServo->scaleRange(0.1, 0.9);
+        armServo->setPosition(0.5);
+    }
+    hardwareMap.gamepad1.setJoystickDeadzone(0.08f);
+}
+
+void loop() {
+    hardwareMap.update(); // Tự động ngắt motor nếu PS2 mất kết nối > 500 ms
+    auto& gp = hardwareMap.gamepad1;
+    if (!gp.isConnected()) { delay(10); return; }
+
+    double drive = -gp.left_stick_y; // Lên = +1.0
+    double turn = gp.right_stick_x;
+    if (leftMotor) leftMotor->setPower(drive + turn);
+    if (rightMotor) rightMotor->setPower(drive - turn);
+
+    if (armServo) {
+        if (gp.wasJustPressed(GamepadButton::CROSS)) armServo->setAngle(0.0);
+        if (gp.wasJustPressed(GamepadButton::TRIANGLE)) armServo->setAngle(180.0);
+    }
+    delay(10);
+}`
+      }
+    };
+
+    function renderExampleTab(key) {
+      const ex = EXAMPLES[key];
+      if (!ex) return;
+      const escaped = ex.code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      document.getElementById('exampleViewer').innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h3 style="margin:0">${ex.title}</h3>
+            <span class="file-tag">${ex.file}</span>
+          </div>
+          <p>${ex.note}</p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>${ex.file}</span><button class="copy-btn" data-copy="exCodePre">Copy</button></div>
+            <pre id="exCodePre">${escaped}</pre>
+          </div>
+        </div>
+      `;
+    }
+    renderExampleTab('ex1');
+
+    // =========================================================================
+    // 12. SEARCH (Ctrl+K) & SCROLLSPY
+    // =========================================================================
+    const SEARCH_INDEX = [
+      { title: 'Tổng quan & Cài đặt PlatformIO', sub: 'ThingBotSDK.h / platformio.ini', href: '#overview' },
+      { title: 'Kiến trúc 3 tầng & IPwmOutput', sub: 'Interactive Architecture', href: '#architecture' },
+      { title: 'ThingBotConfig (Pinout mặc định)', sub: 'SDA=8 SCL=9 PS2=6,2,10,7', href: '#pinout' },
+      { title: 'DcMotor Simulator (BRAKE / FLOAT)', sub: 'setPower, setDirection, 12-bit PWM', href: '#sim-motor' },
+      { title: 'Servo & CRServo Simulator', sub: 'scaleRange, setAngle, setPulseRange', href: '#sim-servo' },
+      { title: 'PS2 Gamepad Simulator & 9-Byte Packet', sub: 'wasJustPressed, deadzone, active-LOW', href: '#sim-gamepad' },
+      { title: 'IMU (MPU6050) & Bộ lọc bù', sub: 'calibrate, resetYaw, YawPitchRollAngles', href: '#sim-imu' },
+      { title: 'HardwareMap::get<T>() & Fail-safe', sub: 'motor1..4, servo0..7, imu, gamepad1', href: '#api-reference', tab: ['apiRef', 'apiHardwareMap'] },
+      { title: 'DcMotor API Reference', sub: 'src/hardware/DcMotor.h', href: '#api-reference', tab: ['apiRef', 'apiDcMotor'] },
+      { title: 'Servo API Reference', sub: 'src/hardware/Servo.h', href: '#api-reference', tab: ['apiRef', 'apiServo'] },
+      { title: 'CRServo API Reference', sub: 'src/hardware/CRServo.h', href: '#api-reference', tab: ['apiRef', 'apiCRServo'] },
+      { title: 'Gamepad API Reference', sub: 'src/hardware/Gamepad.h', href: '#api-reference', tab: ['apiRef', 'apiGamepad'] },
+      { title: 'IMU & MPU6050IMU API Reference', sub: 'src/hardware/IMU.h', href: '#api-reference', tab: ['apiRef', 'apiIMU'] },
+      { title: 'PCA9685Driver & PS2Driver', sub: 'src/drivers/*', href: '#drivers-reference' },
+      { title: 'Examples 01..05 & TeleOp', sub: 'examples/*', href: '#examples' },
+      { title: 'Native Unit Tests (Unity)', sub: 'pio test -e native', href: '#testing' }
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    function runSearch(q) {
+      const term = q.trim().toLowerCase();
+      if (!term) {
+        searchResults.classList.remove('open');
+        searchResults.innerHTML = '';
+        return;
+      }
+      const matches = SEARCH_INDEX.filter((item) =>
+        item.title.toLowerCase().includes(term) || item.sub.toLowerCase().includes(term)
+      );
+      if (matches.length === 0) {
+        searchResults.innerHTML = '<div class="search-item"><span>Không tìm thấy kết quả phù hợp</span></div>';
+      } else {
+        searchResults.innerHTML = matches.map((m, idx) => `
+          <div class="search-item" data-idx="${idx}">
+            <span>${m.title}</span>
+            <small>${m.sub}</small>
+          </div>
+        `).join('');
+        searchResults.querySelectorAll('.search-item').forEach((el, idx) => {
+          el.addEventListener('click', () => {
+            const m = matches[idx];
+            if (m.tab) {
+              const btn = document.querySelector(`.tab-btn[data-tab-group="${m.tab[0]}"][data-tab="${m.tab[1]}"]`);
+              if (btn) btn.click();
+            }
+            location.hash = m.href;
+            searchResults.classList.remove('open');
+          });
+        });
+      }
+      searchResults.classList.add('open');
+    }
+    searchInput.addEventListener('input', (e) => runSearch(e.target.value));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        searchResults.classList.remove('open');
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box')) searchResults.classList.remove('open');
+    });
+
+    // Scrollspy
+    const navLinks = Array.from(document.querySelectorAll('.sidebar .nav-link'));
+    const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 120;
+      let current = sections[0];
+      for (const s of sections) {
+        if (s.offsetTop <= y) current = s;
+      }
+      navLinks.forEach((a) => {
+        a.classList.toggle('active', current && a.getAttribute('href') === `#${current.id}`);
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>

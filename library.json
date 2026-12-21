@@ -1,0 +1,21 @@
+{
+  "name": "ThingBotSDK",
+  "version": "1.0.0",
+  "description": "FTC-SDK-inspired robotics library for ThingEdu ThingBot (WT32C3-S5 / ESP32-C3) supporting PCA9685 4 DC motors + RC/CR servos, PlayStation-named PS2 Gamepad, and extensible I2C IMU.",
+  "homepage": "https://github.com/dantran2407/Thingboard-Lin#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dantran2407/Thingboard-Lin.git"
+  },
+  "keywords": "robotics, thingbot, thingedu, esp32-c3, wt32c3-s5, ftc, pca9685, ps2, imu, mpu6050",
+  "authors": [
+    {
+      "name": "ThingBot Contributors",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "headers": "ThingBotSDK.h"
+}
