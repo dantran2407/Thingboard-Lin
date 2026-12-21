@@ -4,10 +4,13 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--C3%20%2F%20WT32C3--S5-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-success)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Interactive Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://dantran2407.github.io/Thingboard-Lin/)
 
 **Tiếng Việt** · [English](README.en.md)
 
 Thư viện điều khiển robot cho bo mạch **ThingBot (ThingEdu / WT32C3-S5, ESP32-C3)**, lấy cảm hứng từ **FTC SDK**. Thư viện chạy trực tiếp trong `setup()` / `loop()` của Arduino, không yêu cầu thư viện bên ngoài ở thời gian chạy và hỗ trợ chạy unit test ngay trên máy tính mà không cần phần cứng.
+
+📖 **[Mở tài liệu tương tác trực tuyến →](https://dantran2407.github.io/Thingboard-Lin/)**
 
 ## Tính năng chính
 
@@ -130,11 +133,11 @@ void loop() {
 | [`04_Gamepad`](examples/04_Gamepad/04_Gamepad.ino) | `Gamepad` | PS2 | Đọc analog, nút bấm và sự kiện `wasJustPressed()` |
 | [`05_IMU`](examples/05_IMU/05_IMU.ino) | `IMU` | `"imu"` | Hiệu chuẩn MPU6050, đọc Yaw/Pitch/Roll, reset Yaw qua Serial |
 
-Xem thêm [TeleOp mẫu trong tài liệu tương tác](docs/index.html#examples) để kết hợp tay cầm PS2 với động cơ DC và servo.
+Xem thêm [TeleOp mẫu trong tài liệu tương tác](https://dantran2407.github.io/Thingboard-Lin/#examples) để kết hợp tay cầm PS2 với động cơ DC và servo.
 
 ## Tài liệu API và tài liệu tương tác
 
-- **Tài liệu tương tác:** mở [`docs/index.html`](docs/index.html) trực tiếp bằng trình duyệt. Tệp HTML tự chứa CSS/JavaScript, không cần CDN hay máy chủ.
+- **Tài liệu tương tác trực tuyến:** [dantran2407.github.io/Thingboard-Lin](https://dantran2407.github.io/Thingboard-Lin/). Nguồn được lưu tại [`docs/index.html`](docs/index.html) và tự động triển khai lên GitHub Pages từ nhánh `main`; tệp HTML tự chứa CSS/JavaScript nên cũng có thể mở trực tiếp offline, không cần CDN hay máy chủ.
   - Kiến trúc 3 tầng có thể nhấp chọn từng thành phần.
   - Bảng chân phần cứng và công cụ sinh mã `ThingBotConfig`.
   - Mô phỏng DcMotor, Servo/CRServo, Gamepad PS2 (9-byte packet) và IMU.

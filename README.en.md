@@ -4,10 +4,13 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--C3%20%2F%20WT32C3--S5-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-success)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Interactive Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://dantran2407.github.io/Thingboard-Lin/)
 
 [Tiếng Việt](README.md) · **English**
 
 A robotics control library for the **ThingBot board (ThingEdu / WT32C3-S5, ESP32-C3)**, inspired by the **FTC SDK**. It runs directly inside Arduino's `setup()` / `loop()`, has no external runtime dependencies, and includes native host-side unit tests that do not require hardware.
+
+📖 **[Open the live interactive documentation →](https://dantran2407.github.io/Thingboard-Lin/)**
 
 ## Highlights
 
@@ -130,11 +133,11 @@ void loop() {
 | [`04_Gamepad`](examples/04_Gamepad/04_Gamepad.ino) | `Gamepad` | PS2 | Analog sticks, buttons, `wasJustPressed()` events |
 | [`05_IMU`](examples/05_IMU/05_IMU.ino) | `IMU` | `"imu"` | MPU6050 calibration, Yaw/Pitch/Roll output, Serial Yaw reset |
 
-See the [sample TeleOp in the interactive docs](docs/index.html#examples) for a PS2-controlled combination of DC motors and a servo.
+See the [sample TeleOp in the interactive docs](https://dantran2407.github.io/Thingboard-Lin/#examples) for a PS2-controlled combination of DC motors and a servo.
 
 ## API and interactive documentation
 
-- **Interactive documentation:** open [`docs/index.html`](docs/index.html) in a browser. The HTML is self-contained (CSS/JavaScript inline) and needs neither a CDN nor a web server.
+- **Live interactive documentation:** [dantran2407.github.io/Thingboard-Lin](https://dantran2407.github.io/Thingboard-Lin/). The source lives in [`docs/index.html`](docs/index.html) and is automatically deployed to GitHub Pages from the `main` branch. The HTML is self-contained (CSS/JavaScript inline), so it also opens offline without a CDN or web server.
   - Clickable three-layer architecture.
   - Hardware pinout table and live `ThingBotConfig` generator.
   - Simulators for DcMotor, Servo/CRServo, PS2 Gamepad (9-byte packet), and IMU.
