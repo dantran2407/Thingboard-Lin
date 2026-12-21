@@ -43,3 +43,6 @@ dist/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local planning notes kept outside version control
+EXAMPLES_PLAN.md
