@@ -17,6 +17,7 @@ public:
 
     /**
      * @brief Poll the PS2 controller for a 9-byte state packet.
+     * Calls are paced to at least 10 ms apart to avoid over-polling the receiver.
      * @param outPacket9 Output buffer of at least 9 bytes.
      * @return true if a valid digital/analog response frame (ACK 0x5A) was received.
      */
@@ -30,6 +31,8 @@ private:
     int8_t attPin_ = -1;
     int8_t datPin_ = -1;
     bool initialized_ = false;
+    uint32_t lastPollMs_ = 0;
+    bool hasPolled_ = false;
 
     uint8_t transferByte(uint8_t byteOut);
     void sendCommand(const uint8_t* tx, uint8_t* rx, uint8_t len);

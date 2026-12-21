@@ -9,6 +9,9 @@ namespace {
 constexpr uint32_t CLK_HALF_PERIOD_US = 6;
 constexpr uint32_t INTER_BYTE_DELAY_US = 16;
 constexpr uint32_t ATT_SETUP_HOLD_US = 12;
+constexpr uint32_t MIN_POLL_INTERVAL_MS = 10;
+constexpr uint8_t STARTUP_PROBE_ATTEMPTS = 8;
+constexpr uint32_t STARTUP_PROBE_DELAY_MS = 50;
 
 bool isValidModeByte(uint8_t mode) {
     return mode == 0x41 || mode == 0x73 || mode == 0x79;
@@ -33,13 +36,23 @@ bool PS2Driver::begin(int8_t clkPin, int8_t cmdPin, int8_t attPin, int8_t datPin
     digitalWrite(clkPin_, HIGH);
     digitalWrite(cmdPin_, HIGH);
     digitalWrite(attPin_, HIGH);
+    initialized_ = true;
+    lastPollMs_ = 0;
+    hasPolled_ = false;
     delay(20);
 
-    configureAnalogMode();
-    initialized_ = true;
-
+    // A PS2 receiver needs time to boot. Do not send analog-mode configuration
+    // before it answers; an early configuration attempt can leave it unresponsive.
+    // Retry plain polls instead. readPacket() switches it to analog mode once it
+    // replies in digital mode (0x41).
     uint8_t probe[9] = {};
-    return readPacket(probe);
+    for (uint8_t attempt = 0; attempt < STARTUP_PROBE_ATTEMPTS; ++attempt) {
+        if (readPacket(probe)) {
+            return true;
+        }
+        delay(STARTUP_PROBE_DELAY_MS);
+    }
+    return false;
 }
 
 uint8_t PS2Driver::transferByte(uint8_t byteOut) {
@@ -95,9 +108,19 @@ void PS2Driver::configureAnalogMode() {
 }
 
 bool PS2Driver::readPacket(uint8_t outPacket9[9]) {
-    if (!initialized_ && (clkPin_ < 0)) {
+    if (!initialized_ || outPacket9 == nullptr) {
         return false;
     }
+
+    // Prevent tight-loop callers from polling the controller back-to-back.
+    if (hasPolled_) {
+        const uint32_t elapsedMs = millis() - lastPollMs_;
+        if (elapsedMs < MIN_POLL_INTERVAL_MS) {
+            delay(MIN_POLL_INTERVAL_MS - elapsedMs);
+        }
+    }
+    lastPollMs_ = millis();
+    hasPolled_ = true;
 
     static const uint8_t pollCmd[9] = {0x01, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
     sendCommand(pollCmd, outPacket9, 9);

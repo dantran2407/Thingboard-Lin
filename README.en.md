@@ -106,6 +106,7 @@ HardwareMap hardwareMap;
 
 void setup() {
     Serial.begin(115200);
+    delay(500);                   // Let USB CDC and the PS2 receiver power up
     hardwareMap.begin();          // Uses the default ThingBotConfig
     hardwareMap.gamepad1.setJoystickDeadzone(0.08f);
 }
@@ -114,14 +115,18 @@ void loop() {
     hardwareMap.update();         // Poll PS2 + update IMU + fail-safe
 
     auto& gp = hardwareMap.gamepad1;
-    if (!gp.isConnected()) return;
-
-    DcMotor* motor1 = hardwareMap.get<DcMotor>("motor1");
-    if (motor1 != nullptr) {
-        motor1->setPower(-gp.left_stick_y);   // Y axis: up = -1.0
+    if (gp.isConnected()) {
+        DcMotor* motor1 = hardwareMap.get<DcMotor>("motor1");
+        if (motor1 != nullptr) {
+            motor1->setPower(-gp.left_stick_y);   // Y axis: up = -1.0
+        }
     }
+
+    delay(10);                    // Do not poll the PS2 receiver back-to-back
 }
 ```
+
+> Important for the PS2 controller: always keep `delay(10)` at the end of `loop()`. Calling `hardwareMap.update()` in a tight loop polls the receiver too quickly, so it cannot respond reliably or enter Analog mode. The driver now paces polls at least 10 ms apart, but applications should still keep the `delay(10)` rhythm. If the receiver was left stuck by an earlier flash, unplug and reconnect its power after flashing the fixed firmware.
 
 ## Examples
 

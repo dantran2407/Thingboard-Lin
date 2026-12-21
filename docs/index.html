@@ -745,7 +745,7 @@ build_flags = -DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=1 -Wall -Wextra</pr
                 <h3>Khung chương trình tối thiểu</h3>
                 <span class="file-tag">src/ThingBotSDK.h</span>
               </div>
-              <p>Chỉ cần include <code>&lt;ThingBotSDK.h&gt;</code> (đã sẵn <code>using namespace thingbot;</code>) và gọi <code>hardwareMap.update()</code> đầu mỗi vòng <code>loop()</code>.</p>
+              <p>Chỉ cần include <code>&lt;ThingBotSDK.h&gt;</code> (đã sẵn <code>using namespace thingbot;</code>) và gọi <code>hardwareMap.update()</code> đầu mỗi vòng <code>loop()</code>. Luôn có <code>delay(10)</code> cuối <code>loop()</code> để receiver PS2 kịp xử lý lệnh; thiếu delay có thể khiến tay cầm không kết nối được.</p>
               <div class="code-wrap">
                 <div class="code-bar"><span>main.cpp</span><button class="copy-btn" data-copy="minimalSnippet">Copy</button></div>
                 <pre id="minimalSnippet">#include &lt;Arduino.h&gt;
@@ -755,11 +755,13 @@ HardwareMap hardwareMap;
 
 void setup() {
     Serial.begin(115200);
+    delay(500); // Chờ USB CDC và receiver PS2 ổn định nguồn
     hardwareMap.begin(); // Dùng ThingBotConfig mặc định
 }
 
 void loop() {
     hardwareMap.update(); // Đọc PS2 + cập nhật IMU + fail-safe
+    delay(10); // Không đọc tay cầm PS2 quá dày
 }</pre>
               </div>
             </div>
@@ -1329,6 +1331,8 @@ void loop() {
               <ul>
                 <li>Kiểm tra byte ACK <code>0x5A</code> (byte 2) và mode hợp lệ (<code>0x41</code> Digital, <code>0x73</code> Analog, <code>0x79</code> DS2).</li>
                 <li>Nếu tay cầm tự reset về Digital (<code>0x41</code>), driver tự gửi lại chuỗi <code>configureAnalogMode()</code>.</li>
+                <li><code>begin()</code> dò tối đa 8 lần, cách nhau 50 ms và chỉ cấu hình Analog sau khi receiver trả lời hợp lệ — không gửi lệnh cấu hình khi receiver còn đang khởi động.</li>
+                <li><code>readPacket()</code> tự giới hạn tần số đọc tối thiểu 10 ms/lần để tránh làm quá tải receiver; vẫn nên có thêm <code>delay(10)</code> ở cuối <code>loop()</code>.</li>
                 <li><strong>MPU6050Driver</strong> đọc thanh ghi <code>WHO_AM_I (0x75)</code> để xác thực trước khi cấu hình <code>PWR_MGMT_1 = 0x01</code>.</li>
               </ul>
             </div>
@@ -1520,7 +1524,7 @@ pio run -e wt32c3 -t upload -t monitor</pre>
       ps2drv: {
         title: 'PS2Driver',
         file: 'src/drivers/PS2Driver.h / .cpp',
-        desc: 'Driver bit-banged SPI Mode 3 (LSB first) thuần GPIO ESP32-C3, không phụ thuộc thanh ghi AVR. Tự động cấu hình Analog mode (0x73/0x79) và khóa lại nếu tay cầm reset về Digital (0x41).',
+        desc: 'Driver bit-banged SPI Mode 3 (LSB first) thuần GPIO ESP32-C3, không phụ thuộc thanh ghi AVR. Khởi tạo có thử lại tối đa 8 lần (50 ms/lần), chỉ cấu hình Analog mode sau khi nhận phản hồi hợp lệ; tự khóa lại nếu tay cầm reset về Digital (0x41) và giới hạn poll tối thiểu 10 ms/lần.',
         links: ['Gamepad']
       },
       mpudrv: {
@@ -1927,7 +1931,7 @@ hardwareMap.begin(config);`;
         methods: [
           ['bool begin(const ThingBotConfig& config = ThingBotConfig{}, TwoWire& wire = Wire)', 'Khởi tạo I2C, PCA9685, PS2Driver và MPU6050IMU. Trả về true nếu PCA9685 phản hồi trên bus.'],
           ['bool beginWithDrivers(const ThingBotConfig& config, IPwmOutput* pwm, IMU* customImu = nullptr)', 'Khởi tạo với PWM/IMU tự tiêm (dùng cho mock test hoặc cảm biến IMU tùy biến).'],
-          ['void update()', 'Đọc gói PS2 mới nhất, cập nhật bộ lọc IMU và chạy fail-safe. Gọi 1 lần ở đầu loop().'],
+          ['void update()', 'Đọc gói PS2 mới nhất, cập nhật bộ lọc IMU và chạy fail-safe. Gọi 1 lần ở đầu loop() và giữ delay(10) ở cuối loop() để receiver PS2 xử lý kịp.'],
           ['void stopAllMotors()', 'Lập tức đặt power = 0.0 cho cả 4 động cơ DC (motor1..motor4).'],
           ['template <typename T> T* get(const char* name)', 'Tra cứu thiết bị: "motor1".."motor4", "servo0".."servo7", "imu", "gamepad1". Trả về nullptr nếu sai tên.'],
           ['bool isPcaConnected() const', 'Kiểm tra PCA9685 đã khởi tạo thành công chưa.'],
